@@ -1,6 +1,7 @@
 /** Site navigation. Single source of truth for Nav, SideNav, the mobile menu and the footer. */
 import { channels, contact } from '@/content/landing';
 import { JOIN_PATH } from '@/content/join';
+import { APPLY_OPEN, APPLY_PATH } from '@/content/apply';
 
 export type NavItem = { label: string; href: string; note?: string };
 
@@ -18,6 +19,12 @@ export const primaryNav: NavItem[] = [
  * "You're on the list" confirmation.
  */
 export const joinCta = { label: 'Join the community', href: JOIN_PATH };
+
+/**
+ * Applications pill, shown in the nav and the mobile sheet only while
+ * applications are open. Flipped from `APPLY_OPEN` in content/apply.ts.
+ */
+export const applyCta = { label: 'Apply', href: APPLY_PATH, enabled: APPLY_OPEN };
 
 export const footerNav: NavItem[] = [
   { label: 'Get involved', href: JOIN_PATH },

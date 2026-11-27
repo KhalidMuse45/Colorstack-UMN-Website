@@ -3,6 +3,7 @@ import Arrow from '@/components/ui/Arrow';
 import Icon from '@/components/ui/Icon';
 import JoinHero from '@/components/join/JoinHero';
 import { boardApplications as board, joinFaq as faq, joinSteps as steps } from '@/content/join';
+import { BOARD_OPEN } from '@/content/apply';
 import { channels, contact, photos } from '@/content/landing';
 import n from '@/components/notes/notes.module.css';
 import styles from './page.module.css';
@@ -17,6 +18,7 @@ const instagram = channels.find((c) => c.label === 'Instagram')?.href ?? '/';
 /** join-form.html. Pencil frame "join-form.html — Full Page". */
 export default function JoinFormPage() {
   const photo = photos.staircaseGroup;
+  const boardOpen = BOARD_OPEN;
   return (
     <>
       <main id="main-content">
@@ -48,10 +50,10 @@ export default function JoinFormPage() {
             <div data-reveal>
               <p className={`eyebrow ${styles.gold}`}>{board.eyebrow}</p>
               <h2 id="board-heading" className={`${styles.bigTitle} ${styles.onDark}`}>{board.title}</h2>
-              <p className={styles.boardBody}>{board.body}</p>
+              <p className={styles.boardBody}>{boardOpen ? board.bodyOpen : board.body}</p>
               <div className={styles.actions}>
-                <a className={styles.goldButton} href="#join">{board.cta}<Icon name="arrow-up" size={16} /></a>
-                <span className={styles.status}>{board.status}</span>
+                <a className={styles.goldButton} href={boardOpen ? board.ctaHref : '#join'}>{boardOpen ? board.ctaOpen : board.cta}{boardOpen ? <Arrow /> : <Icon name="arrow-up" size={16} />}</a>
+                <span className={styles.status}>{boardOpen ? board.statusOpen : board.status}</span>
               </div>
             </div>
             <div className={`${n.stack} ${styles.rolesStack}`} data-reveal>
@@ -59,7 +61,7 @@ export default function JoinFormPage() {
               <div className={`${n.note} ${styles.rolesNote}`}>
                 <span className={n.tape} aria-hidden="true" />
                 <h3 className={styles.rolesTitle}>{board.noteTitle}</h3>
-                <p className={styles.stamp}><span>{board.stamp}</span><span>{board.stampSub}</span></p>
+                <p className={styles.stamp}><span>{boardOpen ? board.stampOpen : board.stamp}</span><span>{boardOpen ? board.stampSubOpen : board.stampSub}</span></p>
                 <ul className={styles.roles}>
                   {board.roles.map((r) => <li key={r.role}><strong>{r.role}</strong><span>{r.what}</span></li>)}
                 </ul>

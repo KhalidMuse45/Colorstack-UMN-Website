@@ -7,12 +7,14 @@ export type HeroProps = {
   eyebrow?: string;
   lede: string;
   primary: { label: string; href: string; external?: boolean };
+  /** Optional second CTA, shown instead of the default "Meet the chapter" scroll link. */
+  secondary?: { label: string; href: string };
   photo: { src: string; alt: string; width: number; height: number; objectPosition?: string };
   caption?: string;
 };
 
 /** The actual LCP photograph and headline render on the server, without a canvas. */
-export default function Hero({ wordmark, eyebrow, lede, primary, photo, caption }: HeroProps) {
+export default function Hero({ wordmark, eyebrow, lede, primary, secondary, photo, caption }: HeroProps) {
   return (
     <section data-hero className={styles.hero} aria-label={wordmark}>
       <div className={`container ${styles.grid}`}>
@@ -28,7 +30,7 @@ export default function Hero({ wordmark, eyebrow, lede, primary, photo, caption 
             <a className={styles.primary} href={primary.href} target={primary.external ? '_blank' : undefined} rel={primary.external ? 'noopener noreferrer' : undefined}>
               {primary.label}<Arrow />
             </a>
-            <a className={styles.secondary} href="#what-we-do">Meet the chapter <Arrow direction="down" /></a>
+            <a className={styles.secondary} href={secondary?.href ?? '#what-we-do'}>{secondary?.label ?? 'Meet the chapter'} <Arrow direction={secondary ? undefined : 'down'} /></a>
           </div>
         </div>
         <figure className={styles.media}>

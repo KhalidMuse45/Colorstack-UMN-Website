@@ -1,0 +1,61 @@
+/* /apply: hero band, the two application forms, next steps, and the privacy note. */
+.bigTitle { margin: 0; font-size: clamp(40px, 4.2vw, 60px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
+
+/* Hero */
+.hero { background: var(--board-bg); color: var(--on-dark); padding-block: clamp(88px, 10vw, 148px) clamp(72px, 8vw, 112px); }
+.heroInner { display: flex; flex-direction: column; align-items: flex-start; }
+.eyebrow { margin-bottom: 22px; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--gold); }
+.heading { margin-bottom: 24px; max-width: 12ch; font-size: clamp(52px, 7vw, 96px); font-weight: 800; line-height: 1; letter-spacing: -.043em; color: var(--on-dark); }
+.body { max-width: 520px; margin-bottom: 40px; font-size: 18px; line-height: 1.6; color: var(--on-dark-soft); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+.heroLink { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 22px; border: 1.5px solid var(--gold); border-radius: 3px; color: var(--gold); font-size: 15px; font-weight: 700; transition: background-color 180ms, color 180ms; }
+.heroLink:hover { background: var(--gold); color: var(--ink); }
+.caption { margin: 0; font: 400 11px var(--font-note); letter-spacing: .05em; color: var(--on-dark-mute); }
+
+/* The two form sections. */
+.formSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: center; gap: clamp(48px, 6vw, 88px); padding-block: clamp(80px, 8vw, 120px); }
+.copy { max-width: 560px; }
+.copy .eyebrow { color: var(--maroon); }
+.copyBody { margin: 24px 0 32px; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+.perks { margin: 0; padding: 0; list-style: none; }
+.perks li { display: flex; align-items: center; gap: 18px; padding-block: 12px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; }
+.perks span { font: 400 12px var(--font-note); color: var(--maroon); }
+
+/* Board application: dark band with its own grid. */
+.boardSection { background: var(--board-bg); }
+.boardGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
+.gold { color: var(--gold); margin-bottom: 20px; }
+.onDark { color: var(--on-dark); max-width: 560px; }
+.onDarkSoft { color: var(--on-dark-soft); }
+.roles { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.roles li { padding-block: 10px; border-top: 1px solid var(--on-dark-line); font-size: 15px; font-weight: 600; color: var(--on-dark-soft); }
+
+/* Next steps. */
+.steps { padding-block: clamp(72px, 8vw, 112px); }
+.stepsHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 56px; }
+.stepsHead .eyebrow { margin-bottom: 16px; }
+.stepsTitle { margin: 0; font-size: clamp(40px, 3.9vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
+.stepList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; }
+.step { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; border-top: 2px solid var(--ink); }
+.step h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+.step > p { margin: 0; color: var(--ink-soft); line-height: 1.63; }
+.stepTop { display: flex; align-items: center; justify-content: space-between; width: 100%; font: 400 13px var(--font-note); color: var(--maroon); }
+.stepIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 3px; background: var(--maroon); color: var(--on-dark); }
+.stepNote.stepNote { font-size: 22px; color: var(--maroon); transform: rotate(1.5deg); transform-origin: left; }
+
+/* Privacy note. */
+.privacy { padding-block: 0 clamp(88px, 9vw, 128px); }
+.privacy > div { max-width: 720px; padding: 32px 36px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-warm); }
+.privacyTitle { margin: 0 0 12px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.privacyBody { margin: 0; color: var(--ink-soft); line-height: 1.63; }
+
+@media (max-width: 1023px) {
+  .formSection { grid-template-columns: 1fr; }
+  .boardGrid { grid-template-columns: 1fr; }
+  .copy { max-width: 640px; }
+}
+@media (max-width: 899px) {
+  .stepsHead { flex-direction: column; align-items: flex-start; }
+  .stepList { grid-template-columns: 1fr; gap: 48px; }
+  .heading { font-size: 56px; }
+}

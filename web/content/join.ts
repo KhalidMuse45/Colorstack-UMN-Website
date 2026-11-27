@@ -4,6 +4,8 @@
  * design's em dashes swapped for commas and full stops (chapter preference).
  */
 
+import { APPLY_PATH } from './apply';
+
 /** Route of the join form. Static export writes it as `out/join-form.html`. */
 export const JOIN_PATH = '/join-form';
 
@@ -68,9 +70,16 @@ export const boardApplications = {
   body: "Board applications are closed for now. Join our list and you'll be the first to know when they drop.",
   cta: 'Join the list to hear first',
   status: 'Applications closed',
+  /** Open state, shown while BOARD_OPEN is true in content/apply.ts. */
+  bodyOpen: 'Board seats are open. Tell us where you would sit, what you would bring, and one idea you have been sitting on.',
+  ctaOpen: 'Apply to the board',
+  ctaHref: APPLY_PATH,
+  statusOpen: 'Applications open',
   noteTitle: 'Where you could sit.',
   stamp: 'opening soon!',
   stampSub: 'dates TBD, stay tuned',
+  stampOpen: 'open now!',
+  stampSubOpen: 'seats fill fast',
   roles: [
     { role: 'President & Vice Presidents', what: 'Set the direction' },
     { role: 'Treasurer & Secretary', what: 'Budgets, notes, logistics' },

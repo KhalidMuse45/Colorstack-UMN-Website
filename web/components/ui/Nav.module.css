@@ -6,6 +6,7 @@
 .links a { padding-block: 12px; transition: color 180ms; }
 .links a:hover { color: var(--maroon); }
 .right { display: flex; align-items: center; }
+.join { display: inline-flex; align-items: center; gap: 10px; }
 .menuButton, .close { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: 500 14px var(--font-display); cursor: pointer; padding: 8px 0 8px 12px; }
 .menuButton { display: none; }
 .menuButton span, .close span { margin-left: 12px; font-size: 22px; }
