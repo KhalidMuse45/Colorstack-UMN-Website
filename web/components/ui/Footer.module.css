@@ -1,71 +1,124 @@
 /*
- * Mono is fine here: it is the footer (01-BRAND-RULES). Full sitemap, contact
- * email with click-to-copy, socials, wordmark text bottom-right.
+ * pen.dev main-page "Footer" (LvXrp): cream band, brand block plus three link
+ * columns, a hairline, then the legal line and the maroon wordmark. Mono for
+ * the column labels and the legal line (01-BRAND-RULES allows it here),
+ * Archivo for the links, Lora for the blurb.
  */
+/* The hairline keeps a seam on the home page, where Get in Touch above is
+   cream too (the pen.dev page has a dark section there instead). */
 .footer {
   position: relative;
-  background: var(--page);
   border-top: 1px solid var(--line);
-  padding-block: var(--section-y);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  background: var(--surface-warm);
+  padding-block: clamp(64px, 6.25vw, 90px) clamp(48px, 4.9vw, 70px);
+  color: var(--ink);
 }
 
-.grid {
+.top {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-8);
+  grid-template-columns: minmax(260px, 1fr) repeat(3, minmax(0, 220px));
+  gap: 48px;
 }
 
-@media (min-width: 720px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.brandRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.0125em;
+}
+
+.brandRow img { flex: none; display: block; width: 28px; height: 28px; }
+
+.blurb {
+  max-width: 300px;
+  margin: 0;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
 }
 
 .col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+}
+
+.heading {
+  margin: 0 0 9px;
+  font: 400 11px/14px var(--font-note);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 .col a,
-.col button { color: var(--ink); padding-block: 8px; }
+.col button {
+  padding-block: 5px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--ink);
+  transition: color 180ms;
+}
 
-.heading { margin: 0; color: var(--ink-soft); }
+/* The copy-email button keeps its underline tight to the text. */
+.col button { padding-block: 0; margin-block: 5px; }
+
+.col a:hover,
+.col button:hover { color: var(--maroon); }
 
 .foot {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
-  margin-top: var(--space-10);
-  padding-top: var(--space-5);
+  gap: 16px 24px;
+  margin-top: 48px;
+  padding-top: 48px;
   border-top: 1px solid var(--line);
 }
 
 .legal {
   margin: 0;
-  max-width: 52ch;
-  text-transform: none;
-  letter-spacing: 0.04em;
+  max-width: none;
+  font: 400 11px/1.6 var(--font-note);
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
 }
 
-/* FIX-2 §4: wordmark text, not the chapter mark. */
 .wordmark {
   flex: none;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: var(--text-body);
+  font-size: 15px;
+  line-height: 1;
   letter-spacing: -0.01em;
-  text-transform: none;
   color: var(--maroon);
 }
 
+@media (max-width: 1023px) {
+  .top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+  .brand { grid-column: 1 / -1; }
+}
+
 @media (max-width: 600px) {
-  .foot { align-items: flex-start; flex-direction: column-reverse; gap: 24px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+  .top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; }
   .col:last-child { grid-column: 1 / -1; }
+  .col a { padding-block: 8px; line-height: 20px; }
+  .col button { margin-block: 8px; line-height: 20px; }
+  .heading { margin-bottom: 6px; }
+  .foot { margin-top: 40px; padding-top: 32px; }
 }

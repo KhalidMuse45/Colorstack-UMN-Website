@@ -24,6 +24,8 @@
  *   - No invented stats, quotes, sponsor logos or meeting locations.
  */
 
+import { JOIN_PATH } from './join';
+
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 export interface Cta {
@@ -96,10 +98,12 @@ export interface Channel {
 /* ── Shared ────────────────────────────────────────────────────────────── */
 
 /**
- * The mailing-list endpoint. `docs/CONTENT-NEEDED.md` carried this as an open question
- * ("Mailing-list endpoint unknown, same list as the newsletter?"). The landing
- * reference answers it: the hero CTA, the nav CTA, the form and the closer all
- * post to this same Logicform. Resolved, single constant so it cannot drift.
+ * RETIRED. The old hosted Logicform mailing list. Signups made there never
+ * reach the chapter's KV store or Airtable base, so nothing on the site links
+ * to it any more: every "join" door, including the hero CTA, the closer and
+ * the Chapter Notes channel below, now goes to the membership application at
+ * `JOIN_PATH`, which carries the newsletter opt-in. Kept only so the board can
+ * find the form and export the signups it already holds. Do not link to it.
  */
 export const MAILING_LIST = 'https://logicform.io/v/6a4aacba51ee6e65572aaa48';
 
@@ -477,7 +481,7 @@ export const hero = {
   wordmark: 'ColorStack UMN',
   lede: 'A home for Black and Latinx computer science students at the U, where you find your people, sharpen your craft, and land the offer.',
   ctas: [
-    { href: MAILING_LIST, label: 'Join the List', external: true },
+    { href: JOIN_PATH, label: 'Join' },
     { href: '#what-we-do', label: 'See What We Do' },
   ] as Cta[],
   photo: photos.staircaseGroup as Photo,
@@ -682,7 +686,8 @@ export const testimonials: Testimonial[] = [];
 export const getInTouch = {
   headline: 'Come find your people.',
   body: 'Event invites, internship deadlines, and Chapter Notes, our monthly newsletter. Any major, any year, any background. Everyone is welcome at the table.',
-  formAction: MAILING_LIST,
+  /** Not rendered: the Get in Touch section links to the membership application instead of posting a form. */
+  formAction: JOIN_PATH,
   fieldLabel: 'Your UMN email',
   placeholder: 'you@umn.edu',
   submit: 'Sign me up',
@@ -723,11 +728,16 @@ export const channels: Channel[] = [
     marker: '↗',
     href: 'https://www.linkedin.com/company/colorstackumn/',
   },
+  /**
+   * Chapter Notes sign-up is the newsletter box on the membership
+   * application, so this points there. Not rendered today: Get in Touch, the
+   * mobile menu and the footer keep only Instagram and LinkedIn.
+   */
   {
-    label: 'Mailing list',
+    label: 'Newsletter',
     value: 'Chapter Notes',
-    marker: 'Monthly ↗',
-    href: MAILING_LIST,
+    marker: 'Monthly',
+    href: JOIN_PATH,
   },
 ];
 
@@ -776,8 +786,8 @@ export const partnerBand = {
 export const closer = [
   {
     step: 'Step one',
-    title: 'Join the list',
-    href: MAILING_LIST,
+    title: 'Join',
+    href: JOIN_PATH,
     tone: 'gold' as const,
   },
   {
@@ -791,13 +801,15 @@ export const closer = [
      * details out themselves.
      *
      * "Come to an event" makes the same invitation without implying a standing
-     * slot, and the link now goes to the list, which is where someone who
-     * wants in should actually go. Same `MAILING_LIST` constant as step one,
-     * the hero CTA, the nav CTA and the form, so the endpoint cannot drift.
+     * slot, and the link goes to the membership application, which is where
+     * someone who wants in should actually go. Same `JOIN_PATH` as step one,
+     * the hero CTA and the nav CTA, so the destination cannot drift.
+     *
+     * The closer is not rendered on the current landing page.
      */
     step: 'Step two',
     title: 'Come to an event',
-    href: MAILING_LIST,
+    href: JOIN_PATH,
     tone: 'ink' as const,
   },
 ];

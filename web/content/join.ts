@@ -1,77 +1,91 @@
 /**
- * Copy for the join form, `join-form.html`. Mirrors the Pencil frames
- * "join-form.html, Full Page" and "join-form.html, Submitted", with the
- * design's em dashes swapped for commas and full stops (chapter preference).
+ * Copy for the join page, `join-form.html`: the membership application. Mirrors
+ * the Pencil frames "join-form.html, Full Page" and "join-form.html, Submitted",
+ * with the design's em dashes swapped for commas and full stops (chapter
+ * preference). The form itself, its fields and its confirmation, is the shared
+ * membership application in `./apply` (`applyFields`, `applyForm`,
+ * `applySuccess`), the same one the Join tab on /apply renders.
  */
+
+import { APPLY_PATH, internHero, internRoles } from './apply';
 
 /** Route of the join form. Static export writes it as `out/join-form.html`. */
 export const JOIN_PATH = '/join-form';
 
 /**
- * Where the form posts. A Cloudflare Pages Function in `web/functions/api/join.ts`
- * validates the submission and stores it in the `JOIN_SUBMISSIONS` KV namespace.
+ * Where the membership application posts, from /join-form and from the Join
+ * tab on /apply. A Cloudflare Pages Function in `web/functions/api/join.ts`.
  */
 export const JOIN_ENDPOINT = '/api/join';
 
 export const joinHero = {
-  eyebrow: 'ColorStack UMN · Mailing list',
+  eyebrow: 'ColorStack UMN · Membership application',
   headline: 'Pull up a chair.',
-  body: "One list, everything the chapter is up to. Any major, any year, any background. There's a seat for you.",
+  body: "Membership is always open. Any major, any year, any background. There's a seat for you.",
   perks: ['Event invites, before they hit Instagram', 'Internship & recruiting deadlines', 'Chapter Notes, our monthly newsletter'],
   caption: 'ColorStack UMN, together at Walter.',
   back: 'Back to the site',
 };
 
-export const joinForm = {
-  eyebrow: 'Join the list · About a minute',
-  title: 'Tell us a little about you.',
-  name: { label: 'Full name', placeholder: 'First and last name' },
-  email: { label: 'UMN email', placeholder: 'x500@umn.edu', mismatch: 'Use your UMN email address, like x500@umn.edu.' },
-  year: { label: 'Year', options: ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad'] },
-  major: { label: 'Major', placeholder: 'Computer Science, Data Science, MIS…' },
-  interests: { label: 'What are you looking for?', options: ['Workshops', 'Leadership', 'Community', 'Professional Development'] },
-  newsletter: 'Send me Chapter Notes, our monthly newsletter.',
-  submit: 'Join the List',
-  submitting: 'Saving your seat…',
-  sign: 'see you at the next meeting!',
-  error: "Something went wrong on our end. Try again, or email us and we'll add you by hand.",
+/** Left column after a successful submit. The note shows the shared `applySuccess` confirmation. */
+export const joinSuccess = {
+  eyebrow: 'Membership application · Submitted',
+  headline: "Glad you're here.",
+  body: "Your application is in. Here's what to expect over the next few weeks, and who to ask if anything's unclear.",
 };
 
-export const joinSuccess = {
-  eyebrow: 'Join the list · Submitted',
-  headline: "Glad you're here.",
-  body: "Your seat's saved. Here's what to expect over the next few weeks, and who to ask if anything's unclear.",
-  noteEyebrow: "You're in · Welcome",
-  title: "You're on the list.",
-  noteBody: 'A confirmation is headed to your UMN inbox with the next meeting date. Chapter Notes will find you once a month.',
-  rows: [
-    { label: 'Next up', value: 'Next event, details on our Instagram', icon: 'calendar' as const },
-    { label: 'Follow along', value: '@colorstackumn', icon: 'instagram' as const },
-  ],
-  back: 'Back to ColorStack UMN',
+/** A step in the "after you join" list. `cta` renders an optional action under the step. */
+export type JoinStep = {
+  title: string;
+  body: string;
+  note: string;
+  icon: 'users' | 'mail-check' | 'newspaper' | 'party' | 'arrow-up';
+  cta?: string;
+  /** Where the CTA goes. Defaults to the chapter Instagram. */
+  ctaHref?: string;
+  /** Icon beside the CTA. Defaults to instagram. */
+  ctaIcon?: 'instagram' | 'arrow-up';
 };
 
 export const joinSteps = {
-  eyebrow: '01 / After you hit join',
+  eyebrow: '01 / After you join',
   title: "Here's what happens next.",
   aside: ['No hoops, no interview.', "Just a seat that's already yours."],
   steps: [
-    { title: "You're on the list", body: "A confirmation lands in your UMN inbox right away, with what's coming up next.", note: 'check your inbox!', icon: 'mail-check' as const },
-    { title: 'Chapter Notes arrives', body: 'Our monthly newsletter: event invites, internship deadlines, and wins from members.', note: 'once a month, promise', icon: 'newspaper' as const },
+    { title: "You're in", body: "Your application goes straight to the board, and that's it. No review, no deadline, nothing to wait on.", note: 'welcome in!', icon: 'users' as const },
+    { title: 'Chapter Notes arrives', body: 'If you ticked the box, our monthly newsletter comes to your UMN email: event invites, internship deadlines, and wins from members.', note: 'once a month, promise', icon: 'newspaper' as const },
     { title: 'Pull up to an event', body: 'Come to our next event, and bring a friend. Follow our Instagram so you never miss one.', note: "we'll save you a seat", icon: 'party' as const, cta: 'Follow @colorstackumn' },
-  ],
+  ] as JoinStep[],
 };
 
+/**
+ * 02 / The dark band on /join-form: what /apply is taking right now. Today
+ * that is the Spring 2027 intern application, so the open state reuses the
+ * intern copy and roles from ./apply. /apply has no board form at the moment;
+ * when board applications reopen, point this back at them (`boardRoles` below
+ * keeps the seats). The page shows the open state while the nav's `applyCta`
+ * is enabled (APPLY_OPEN && INTERN_OPEN in content/apply.ts).
+ */
 export const boardApplications = {
-  eyebrow: '02 / Board applications',
-  title: 'Want to help run the chapter?',
-  body: "Board applications are closed for now. Join our list and you'll be the first to know when they drop.",
-  cta: 'Join the list to hear first',
+  eyebrow: '02 / Apply',
+  title: 'Take a seat at the table.',
+  body: 'Intern and board roles open when the chapter needs hands. Watch Chapter Notes and our Instagram for the next round.',
+  cta: 'Join',
   status: 'Applications closed',
+  /** Open state: the Spring 2027 intern application, in the Intern tab's own words. */
+  bodyOpen: internHero.body,
+  ctaOpen: 'Apply Now',
+  ctaHref: APPLY_PATH,
+  statusOpen: 'Applications open',
   noteTitle: 'Where you could sit.',
   stamp: 'opening soon!',
   stampSub: 'dates TBD, stay tuned',
-  roles: [
+  stampOpen: 'open now!',
+  stampSubOpen: 'one opening each',
+  /** The five Spring 2027 intern roles, from the same list the /apply card uses. */
+  roles: internRoles.map((r) => ({ role: r.title, what: r.line })),
+  /** The board seats, for when board applications reopen. Not rendered while /apply has no board form. */
+  boardRoles: [
     { role: 'President & Vice Presidents', what: 'Set the direction' },
     { role: 'Treasurer & Secretary', what: 'Budgets, notes, logistics' },
     { role: 'Event Coordinator', what: 'Meetings, socials, workshops' },
@@ -83,11 +97,11 @@ export const boardApplications = {
 
 export const joinFaq = {
   eyebrow: '03 / Good questions',
-  title: 'Before you hit join.',
+  title: 'Before you join.',
   scribble: 'ask us anything, really',
   items: [
     { q: 'Do I have to be a CS major?', a: "No. Any major, any year, any background. If you're curious about tech, there's a seat for you." },
-    { q: 'Does joining the list cost anything?', a: 'Nothing. Joining the list and getting Chapter Notes is free.' },
+    { q: 'Does membership cost anything?', a: 'Nothing. Membership and Chapter Notes are both free.' },
     { q: 'How often will you email me?', a: 'About once a month for Chapter Notes, plus the occasional event reminder. Nothing else.' },
   ],
 };

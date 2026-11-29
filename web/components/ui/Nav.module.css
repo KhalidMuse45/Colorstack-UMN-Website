@@ -6,6 +6,7 @@
 .links a { padding-block: 12px; transition: color 180ms; }
 .links a:hover { color: var(--maroon); }
 .right { display: flex; align-items: center; }
+.join { display: inline-flex; align-items: center; gap: 10px; }
 .menuButton, .close { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: 500 14px var(--font-display); cursor: pointer; padding: 8px 0 8px 12px; }
 .menuButton { display: none; }
 .menuButton span, .close span { margin-left: 12px; font-size: 22px; }
@@ -19,5 +20,6 @@
 .number { font: 12px var(--font-mono, monospace); color: var(--ink-soft); letter-spacing: 0; }
 .sheetFoot { margin-top: auto; }
 .socials { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px; font: 14px var(--font-display); overflow-wrap: anywhere; }
-@media (max-width: 899px) { .links, .join { display: none; } .menuButton { display: block; } }
+/* Under 900px the header pills hide; the menu sheet's own pair (also .join) stays. */
+@media (max-width: 899px) { .links, .right .join { display: none; } .menuButton { display: block; } }
 @media (max-width: 420px) { .brand { font-size: 17px; } .inner { gap: 12px; min-height: 68px; } }

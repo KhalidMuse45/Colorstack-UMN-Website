@@ -24,6 +24,9 @@
   --text-lede: clamp(18px, 1.65vw, 21px);
   --text-body: 16px; --text-mono: 11px;
   --nav-fg: var(--ink);
+  /* Two-tab apply card (pen.dev intern form): inactive folder tab and faint
+     disabled-option ink. */
+  --tab-inactive: #E2D6BE; --ink-faint: #B5ACAE; --on-dark-body: rgba(247, 245, 241, .72);
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --font-note: var(--font-plex), var(--font-mono);
   --font-scrawl: var(--font-hand), 'Comic Sans MS', cursive;

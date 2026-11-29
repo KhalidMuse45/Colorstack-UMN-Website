@@ -1,0 +1,239 @@
+/* Shared field language for the signup forms: the membership application
+   (/apply Join tab and /join-form) and the Intern tab. Sentence-case question
+   labels, chips with check marks, the checkbox row, the rank selects, the
+   pitch box, the submit wind-up, and the confirmation panel.
+   Paragraphs here reset the global `p` margin and 60ch cap so the note keeps
+   the design's 36 / 20 / 28 px rhythm and full-width text. */
+
+/* Form shell: 36 px between the header, the error box, the fields and the footer. */
+.form { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+
+/* Note header (brand row, term, title, description). */
+.brandRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 5px; margin: 0; max-width: none; }
+.brandMark { margin-right: 5px; border-radius: 3px; }
+.brandName { font-size: 17px; font-weight: 800; letter-spacing: -.7px; color: var(--maroon); }
+.brandUmn { font-size: 17px; font-weight: 400; color: var(--maroon); }
+.term { font: 600 10.5px/1.3 var(--font-note); letter-spacing: 1.3px; color: var(--ink-soft); }
+.noteTitle { margin: 24px 0 0; font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -1.3px; color: var(--ink); }
+/* The confirmation title takes focus so screen readers land on it. Keyboard
+   users keep the global :focus-visible ring; pointer users see no ring. */
+.noteTitle[tabindex='-1']:focus:not(:focus-visible) { outline: 0; }
+.noteDesc { margin: 12px 0 0; max-width: none; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
+
+/* Section label row: number, label, hairline. */
+.sectionLabel { display: flex; align-items: center; gap: 10px; }
+.sectionNo { font: 600 11px/1.3 var(--font-note); letter-spacing: .5px; color: var(--maroon); }
+.sectionLabelText { font: 600 11px/1.3 var(--font-note); letter-spacing: 1.3px; text-transform: uppercase; color: var(--ink); }
+.sectionRule { flex: 1; height: 1px; background: var(--note-line); }
+
+/* Question labels: sentence case, display font. */
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fieldLabel { padding: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.required { color: var(--maroon); }
+.fieldError { margin: -4px 0 0; font-size: 13px; line-height: 1.45; color: var(--maroon); }
+.labelRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.maxHint { flex: none; font: 500 10px/1.3 var(--font-note); letter-spacing: 1.2px; color: var(--ink-soft); }
+
+/* Helper copy in the display font: section instructions (14) and question helpers (13). */
+.instructions { margin: 0; max-width: none; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.helper { margin: 0; max-width: none; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+
+/* Text inputs. */
+.input, .select { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--ink); font-size: 15px; transition: border-color 180ms, box-shadow 180ms; }
+.input::placeholder, .textarea::placeholder { color: var(--placeholder); }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--rose); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 0; border-color: var(--maroon); box-shadow: 0 0 0 3px var(--gold-soft); }
+.input:user-invalid, .input[aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: var(--maroon); }
+.textarea { width: 100%; min-height: 120px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.6; resize: vertical; transition: border-color 180ms, box-shadow 180ms; }
+.hint { margin: -2px 0 0; font: 400 11px/1.5 var(--font-note); color: var(--ink-soft); }
+.hint a { font-weight: 700; color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
+/* Hint on the left, live character count on the right (count uses .pitchCount). */
+.essayFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: -2px; }
+.essayFoot .hint { margin: 0; }
+.essayFoot .pitchCount { flex: none; }
+
+/* Checkbox row (the newsletter opt-in): a 20 px paper box that fills maroon
+   with a check, beside a whole-row label. The native input sits over the box,
+   so it keeps focus, keyboard toggling and the form value. The text's 20 px
+   line box lines its first line up with the box when it wraps. */
+.check { position: relative; display: flex; align-items: flex-start; gap: 12px; min-width: 0; cursor: pointer; }
+.check input { position: absolute; top: 0; left: 0; width: 20px; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
+.box { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: transparent; transition: background-color 160ms, border-color 160ms, transform 160ms var(--ease); }
+.check:hover .box { border-color: var(--rose); }
+.check input:checked + .box { background: var(--maroon); border-color: var(--maroon); color: var(--surface-warm); }
+.check input:active + .box { transform: scale(.92); }
+.check input:focus-visible + .box { outline: 2px solid var(--maroon); outline-offset: 3px; }
+.checkText { min-width: 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ink); }
+
+/* Side-by-side pair (name + email), stacks under 560 px. */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+
+/* Chip groups. A legend is not a flex item, so it carries the 10 px gap itself. */
+.group { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.group > legend { margin: 0 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+/* The input sits above the label span at every moment (z-index), and the span
+   ignores the pointer, so a press always lands on the radio itself. Without
+   this, the span's :active scale lifts it over the input and Chrome drops the
+   click while any text on the page is selected. */
+.chip input { position: absolute; inset: 0; z-index: 1; opacity: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; font-weight: 600; line-height: 1.3; pointer-events: none; transition: background-color 160ms, border-color 160ms, color 160ms, transform 160ms var(--ease); }
+.chip:hover span { border-color: var(--maroon); }
+.chip input:checked + span { background: var(--maroon); border-color: var(--maroon); color: var(--surface-warm); }
+.chip input:active + span { transform: scale(.96); }
+.chip input:focus-visible + span { outline: 2px solid var(--maroon); outline-offset: 3px; }
+.chipCheck { display: none; color: var(--gold); }
+.chip input:checked + span .chipCheck { display: inline-flex; }
+/* Multi-select chips (Join tab) show a plus until picked, then the check (PNG 03). */
+.chipPlus { color: var(--ink-soft); }
+.chip input:checked + span .chipPlus { display: none; }
+
+/* Rank selects: prefix cell, borderless native select, chevron. The select
+   has no intrinsic width (width 0, flex 1) so a long option text never widens
+   the note; the closed value truncates instead. */
+.rankList { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rank { position: relative; display: flex; align-items: stretch; min-width: 0; height: 52px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); transition: border-color 180ms, box-shadow 180ms; }
+.rank:focus-within { border-color: var(--maroon); box-shadow: 0 0 0 3px var(--gold-soft); }
+.rank[data-invalid='true'] { border-color: var(--maroon); }
+.rankPrefix { display: grid; place-items: center; width: 60px; flex: none; border-right: 1px solid var(--line); font: 600 11px/1.3 var(--font-note); letter-spacing: 1px; color: var(--maroon); }
+.rankSelect { appearance: none; -webkit-appearance: none; flex: 1 1 0; width: 0; min-width: 0; height: 100%; padding: 0 48px 0 16px; border: 0; background: transparent; color: var(--ink); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.rankSelect:focus { outline: 0; }
+.rankSelect:invalid { color: var(--placeholder); }
+.rankSelect option { color: var(--ink); }
+.rankSelect option:disabled { color: var(--ink-faint); }
+.rankChevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+
+/* Pitch box. */
+.pitch { border: 1px solid var(--line); border-radius: 3px; background: var(--paper); overflow: hidden; transition: border-color 180ms, box-shadow 180ms; }
+.pitch:focus-within { border-color: var(--maroon); box-shadow: 0 0 0 3px var(--gold-soft); }
+.pitchBrief { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--note); }
+.pitchBriefHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pitchBriefTitle { margin: 0; max-width: none; font-size: 14px; font-weight: 700; color: var(--ink); }
+.pitchTag { flex: none; font: 600 9.5px/1.3 var(--font-note); letter-spacing: 1.1px; color: var(--maroon); }
+.pitchBriefSyn { margin: 0; max-width: none; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.pitchMeta { display: flex; flex-wrap: wrap; gap: 18px; }
+.pitchMetaItem { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.pitchMetaItem svg { color: var(--maroon); }
+/* Empty state: plain text inside the brief strip, which already draws the fill, padding and rule. */
+.pitchEmpty { margin: 0; max-width: none; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.pitchAnswer { padding: 14px 16px 12px; }
+.pitchTextarea { display: block; width: 100%; min-height: 128px; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 15px; line-height: 1.5; resize: none; }
+.pitchTextarea:focus { outline: 0; }
+.pitchTextarea::placeholder { color: var(--placeholder); }
+.pitchFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pitchNote { font: 500 10.5px/1.3 var(--font-note); color: var(--maroon); }
+.pitchCount { font: 500 10.5px/1.3 var(--font-note); color: var(--ink-soft); }
+.pitchCount.over { color: var(--maroon); }
+
+/* Footer with the submit button (also the confirmation footer). */
+.foot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid var(--note-line); }
+.footNote { margin: 0; max-width: none; font-size: 13px; color: var(--ink-soft); }
+.submit { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 50px; padding: 12px 26px; border: 0; border-radius: 3px; background: var(--maroon); color: var(--surface-warm); font-size: 16px; font-weight: 700; line-height: 1.5; cursor: pointer; overflow: hidden; transition: background-color 180ms, transform 180ms var(--ease), flex-grow 300ms var(--ease); }
+.submit:hover { background: var(--maroon-deep); }
+.submit:active { transform: scale(.97); }
+.submit:disabled { cursor: progress; }
+.submit:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.submitArrow { transition: transform 120ms var(--ease); }
+.submit:hover .submitArrow { transform: translateX(3px); }
+.submit.full { width: 100%; }
+
+/* Submit wind-up (storyboard: 05-submit-wind-up-storyboard.png).
+   01 Press, 0 to 120 ms: the button dips and darkens, the arrow nudges 4 px. */
+.press .submit { transform: scale(.97); background: var(--maroon-deep); }
+.press .submitArrow { transform: translateX(4px); }
+/* 02 Sending, 120 ms to 1.3 s: the note collapses and the button grows to the
+   full row (flex-grow 0 to 1 interpolates the free space), with a spinner. */
+.foot.sending { justify-content: flex-end; }
+.sending .footNote { display: none; }
+.sending .submit, .sending .submit:hover { flex-grow: 1; gap: 10px; background: var(--maroon); }
+.spinner { animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* The gold bar eases to 90% across the sending window and holds there until
+   the server answers; 03 Received completes it. */
+.submitBar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--gold); transform: scaleX(0); transform-origin: left center; }
+.sending .submitBar { transform: scaleX(.9); transition: transform 1180ms cubic-bezier(.45, 0, .55, 1); }
+.received .submitBar { transform: scaleX(1); transition: transform 200ms ease-out; }
+
+/* Locked fields while sending. */
+.fields { display: flex; flex-direction: column; gap: 36px; min-width: 0; margin: 0; padding: 0; border: 0; transition: opacity 200ms; }
+.fields:disabled { opacity: .45; }
+.fields .section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.fields .section.about { gap: 28px; }
+
+/* Error box at the top of the form. */
+.error { display: flex; flex-direction: column; gap: 4px; margin: 0; max-width: none; padding: 12px 14px; border: 1px solid var(--maroon); border-radius: 3px; font-size: 14px; line-height: 1.45; color: var(--maroon); background: var(--paper); }
+.error a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Intern panel root: the form and the confirmation share one grid cell so
+   they can cross-fade. (Its scroll margin comes from ApplyCard's `.panel > *`.) */
+.internRoot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.internRoot > * { grid-area: 1 / 1; }
+
+/* Confirmation panel (intern submit, 04-hero-intern-submitted.png). */
+.confPanel { position: relative; display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.confSection { display: flex; flex-direction: column; gap: 12px; }
+.confSection.next { gap: 20px; }
+.confRows { display: flex; flex-direction: column; }
+.confRow { display: flex; align-items: center; gap: 14px; padding-block: 10.5px; }
+.confRow + .confRow { border-top: 1px solid var(--note-line); }
+.confNum { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--maroon); color: var(--gold); font-size: 11px; font-weight: 700; line-height: 1; }
+.confRole { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; letter-spacing: -.2px; color: var(--ink); }
+.confTag { flex: none; font: 500 10px/1.3 var(--font-note); letter-spacing: 1.2px; color: var(--ink-soft); }
+.nextSteps { display: flex; flex-direction: column; gap: 18px; }
+.nextRow { display: flex; align-items: flex-start; gap: 16px; }
+.nextTile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 3px; background: color-mix(in srgb, var(--maroon) 7%, var(--note)); color: var(--maroon); }
+.nextText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nextTitle { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: -.2px; color: var(--ink); }
+.nextBody { margin: 0; max-width: none; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.confHelp { flex: 1 1 auto; min-width: 0; margin: 0; max-width: none; font-size: 13px; color: var(--ink-soft); }
+.confHelp a { color: inherit; text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 3px; }
+.confHelp a:hover { color: var(--maroon); text-decoration-color: currentColor; }
+
+/* RECEIVED stamp: 2 px maroon frame, tilted, 92% ink. One drops onto the form
+   in 03 Received (over the last question, by the submit button); the
+   confirmation carries a resting copy in the top-right of the note. */
+.stampWrap { position: absolute; z-index: 2; pointer-events: none; }
+.formStamp { right: 14px; bottom: calc(100% + 64px); }
+.confStamp { top: -24px; right: -6px; }
+.stamp { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 14px 9px; border: 2px solid var(--maroon); border-radius: 4px; color: var(--maroon); opacity: .92; transform: rotate(-6deg); }
+.formStamp .stamp { animation: stampDrop 220ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.stampRow { display: inline-flex; align-items: center; gap: 6px; }
+.stampBig { font: 800 19px/1.1 var(--font-display); letter-spacing: 1.9px; }
+.stampDate { font: 600 9.5px/1.3 var(--font-note); letter-spacing: 1.6px; }
+@keyframes stampDrop { from { opacity: 0; transform: rotate(-6deg) scale(1.4); } to { opacity: .92; transform: rotate(-6deg) scale(1); } }
+
+/* Join tab success panel. */
+.badge { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--maroon); color: var(--surface-warm); box-shadow: 0 8px 18px rgba(122, 0, 25, .25); }
+.doneTitle { margin: 0; font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
+.doneTitle:focus { outline: 0; }
+.doneBody { margin: 0; max-width: 40ch; font-size: 16px; line-height: 1.63; color: var(--ink-soft); }
+.share { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding-top: 14px; border-top: 1px solid var(--note-line); }
+.shareLabel { font: 600 10.5px/1.3 var(--font-note); letter-spacing: .115em; text-transform: uppercase; color: var(--ink-soft); }
+.shareBox { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; padding: 8px 8px 8px 14px; border: 1px solid var(--note-line); border-radius: 3px; background: var(--paper); }
+/* No intrinsic width (flex 1 1 0, width 0), like .rankSelect: a long URL
+   truncates instead of widening the note past a phone screen. */
+.shareLink { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12.5px/1.4 var(--font-note); color: var(--ink); }
+.shareLink:hover { color: var(--maroon); text-decoration: underline; text-underline-offset: 3px; }
+.shareCopy { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--maroon); border-radius: 3px; background: transparent; color: var(--maroon); font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color 180ms, color 180ms; }
+.shareCopy:hover { background: var(--maroon); color: var(--surface-warm); }
+.shareHint { max-width: 40ch; font: 400 11px/1.5 var(--font-note); color: var(--ink-soft); }
+
+/* Honeypot. */
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Scrawl sign-off on the join confirmation. */
+.sign { margin: 0; }
+
+@media (max-width: 559px) {
+  .duo { grid-template-columns: 1fr; }
+  .submit.full, .submit { width: 100%; padding-inline: 24px; }
+  .foot { flex-direction: column; align-items: stretch; gap: 14px; }
+  .noteTitle { font-size: 28px; }
+  /* Keep the resting stamp clear of the wordmark on narrow notes. */
+  .confStamp { top: -16px; right: -10px; transform: scale(.72); transform-origin: top right; }
+}
+@media (max-width: 379px) {
+  .confStamp { transform: scale(.62); }
+}
