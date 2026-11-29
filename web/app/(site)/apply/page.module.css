@@ -1,61 +1,109 @@
-/* /apply: hero band, the two application forms, next steps, and the privacy note. */
-.bigTitle { margin: 0; font-size: clamp(40px, 4.2vw, 60px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
+/* /apply below the hero card, in the pen.dev "apply — Intern Applications
+   Open" rhythm: the cream membership band, the white FAQ, the maroon privacy
+   band, then the cream footer from the site layout. */
 
-/* Hero */
-.hero { background: var(--board-bg); color: var(--on-dark); padding-block: clamp(88px, 10vw, 148px) clamp(72px, 8vw, 112px); }
-.heroInner { display: flex; flex-direction: column; align-items: flex-start; }
-.eyebrow { margin-bottom: 22px; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--gold); }
-.heading { margin-bottom: 24px; max-width: 12ch; font-size: clamp(52px, 7vw, 96px); font-weight: 800; line-height: 1; letter-spacing: -.043em; color: var(--on-dark); }
-.body { max-width: 520px; margin-bottom: 40px; font-size: 18px; line-height: 1.6; color: var(--on-dark-soft); }
-.links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
-.heroLink { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 22px; border: 1.5px solid var(--gold); border-radius: 3px; color: var(--gold); font-size: 15px; font-weight: 700; transition: background-color 180ms, color 180ms; }
-.heroLink:hover { background: var(--gold); color: var(--ink); }
-.caption { margin: 0; font: 400 11px var(--font-note); letter-spacing: .05em; color: var(--on-dark-mute); }
+/* 01 / Membership. pen.dev "02 · Join the Community" (Z6UShP). */
+.joinBand { background: var(--surface-warm); overflow-x: clip; }
+.join { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 540px); justify-content: space-between; align-items: center; gap: clamp(48px, 6vw, 80px); padding-block: clamp(80px, 8vw, 112px); }
+.joinCopy :global(.eyebrow) { margin-bottom: 14px; }
+.joinTitle { margin: 0; font-size: clamp(40px, 4.2vw, 60px); font-weight: 800; line-height: 1.05; letter-spacing: -.043em; }
+.joinBody { margin: 24px 0 32px; max-width: 520px; font-size: 18px; line-height: 1.6; color: var(--ink-soft); }
+.joinPerks { max-width: 520px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.joinPerks li { display: flex; align-items: center; gap: 18px; padding-block: 14px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; line-height: 1.1; }
+.joinPerks span { font: 400 12px var(--font-note); color: var(--maroon); }
+.joinCtaRow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 36px; }
+.joinCta { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 24px 0 26px; border-radius: 3px; background: var(--maroon); color: var(--on-dark); font-size: 16px; font-weight: 700; transition: background-color 180ms; }
+.joinCta:hover { background: var(--maroon-deep); }
+.joinCta:focus-visible { outline-offset: 3px; }
+.joinScrawl { margin: 0; transform: rotate(3deg); }
 
-/* The two form sections. */
-.formSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: center; gap: clamp(48px, 6vw, 88px); padding-block: clamp(80px, 8vw, 120px); }
-.copy { max-width: 560px; }
-.copy .eyebrow { color: var(--maroon); }
-.copyBody { margin: 24px 0 32px; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
-.perks { margin: 0; padding: 0; list-style: none; }
-.perks li { display: flex; align-items: center; gap: 18px; padding-block: 12px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; }
-.perks span { font: 400 12px var(--font-note); color: var(--maroon); }
+/* Member card: a cream note at -3deg over a maroon sheet at 3deg. */
+.cardStage { display: flex; justify-content: center; padding-block: 56px 20px; }
+.memberStack { width: 100%; max-width: 482px; container-type: inline-size; }
+.memberSheet { inset: -60px -28px 18px 35px; border-radius: 3px; transform: rotate(3deg); transform-origin: center; }
+.memberCard { gap: 24px; padding: 32px 34px 30px; border-radius: 4px; transform: rotate(-3deg); transform-origin: center; }
+.memberHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.memberWordmark { font-size: 15px; font-weight: 800; letter-spacing: -.033em; color: var(--maroon); }
+.memberKind { font: 600 10.5px/1.3 var(--font-note); letter-spacing: .13em; color: var(--ink-soft); }
+.memberRows { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 22px 36px; margin: 0; }
+.memberRows > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.memberRows dt { font: 600 10px/1.3 var(--font-note); letter-spacing: .12em; color: var(--ink-soft); }
+.memberRows dd { margin: 0; font-family: var(--font-scrawl); font-size: 28px; line-height: 1.2; color: var(--ink); }
+.memberNameRow { grid-column: 1 / -1; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+.memberRows dd.memberName { font-size: 40px; color: var(--maroon); }
+.memberStamp { position: absolute; right: 14px; bottom: 34px; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 14px 8px; border: 2px solid var(--maroon); outline: 1px solid var(--maroon); outline-offset: -5px; border-radius: 6px; color: var(--maroon); transform: rotate(-9deg); }
+.memberBig { font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: .1em; }
+.memberSmall { font: 600 9.5px/1.3 var(--font-note); letter-spacing: .17em; }
 
-/* Board application: dark band with its own grid. */
-.boardSection { background: var(--board-bg); }
-.boardGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
-.gold { color: var(--gold); margin-bottom: 20px; }
-.onDark { color: var(--on-dark); max-width: 560px; }
-.onDarkSoft { color: var(--on-dark-soft); }
-.roles { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.roles li { padding-block: 10px; border-top: 1px solid var(--on-dark-line); font-size: 15px; font-weight: 600; color: var(--on-dark-soft); }
+/* 02 / Good Questions: the shared Faq component (components/ui/Faq.tsx), in
+   the /join-form design. Only the spacing is ours. */
+.faq { padding-block: clamp(80px, 8vw, 112px) clamp(72px, 7vw, 96px); }
 
-/* Next steps. */
-.steps { padding-block: clamp(72px, 8vw, 112px); }
-.stepsHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 56px; }
-.stepsHead .eyebrow { margin-bottom: 16px; }
-.stepsTitle { margin: 0; font-size: clamp(40px, 3.9vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
-.stepList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; }
-.step { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 24px; border-top: 2px solid var(--ink); }
-.step h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
-.step > p { margin: 0; color: var(--ink-soft); line-height: 1.63; }
-.stepTop { display: flex; align-items: center; justify-content: space-between; width: 100%; font: 400 13px var(--font-note); color: var(--maroon); }
-.stepIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 3px; background: var(--maroon); color: var(--on-dark); }
-.stepNote.stepNote { font-size: 22px; color: var(--maroon); transform: rotate(1.5deg); transform-origin: left; }
+/* Privacy. "04 · Sponsor Us CTA" (vBNaN) in "04 · Subscribe CTA" (si3wi)
+   colours. Text on maroon: cream 10.5:1, body at 80% 7.0:1, pill labels at
+   80% on the 4% tile 6.6:1, small print at 72% 5.8:1, gold-soft 8.7:1. Focus
+   rings on maroon are gold (7.6:1), never the site's default maroon. */
+.privacy { background: var(--maroon); color: var(--on-dark); }
+.privacyInner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: clamp(88px, 8vw, 112px) clamp(80px, 7.5vw, 104px); }
+.privacyHead { display: flex; flex-direction: column; align-items: center; }
+.privacyScrawl { margin: 0 0 18px; font-family: var(--font-scrawl); font-size: 28px; line-height: 1.2; letter-spacing: 0; color: var(--gold-soft); transform: rotate(-2deg); }
+.privacyTitle { max-width: 13em; margin: 0; font-size: clamp(40px, 4.8vw, 68px); font-weight: 800; line-height: 1.02; letter-spacing: -.04em; color: var(--on-dark); }
+.privacyBody { max-width: 580px; margin: 24px 0 0; font-size: 18px; line-height: 1.55; color: var(--on-dark-soft); text-wrap: balance; }
 
-/* Privacy note. */
-.privacy { padding-block: 0 clamp(88px, 9vw, 128px); }
-.privacy > div { max-width: 720px; padding: 32px 36px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-warm); }
-.privacyTitle { margin: 0 0 12px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
-.privacyBody { margin: 0; color: var(--ink-soft); line-height: 1.63; }
+/* The pillbox: what we note (slot tiles, gold plus) and what we never
+   collect (dashed empty slots, gold minus). Plain list items, not buttons. */
+.ledger { display: flex; flex-direction: column; gap: 32px; width: 100%; max-width: 980px; margin-top: 52px; }
+.ledgerGroup { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ledgerLabel { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 440px; margin: 0; font: 600 11px/1.3 var(--font-note); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-soft); }
+.ledgerLabel::before, .ledgerLabel::after { content: ''; flex: 1; height: 1px; background: var(--on-dark-line); }
+.pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+.pill { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 48px; padding: 12px 18px; border: 1px solid color-mix(in srgb, var(--on-dark) 28%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--paper) 4%, transparent); font: 600 11px/1.35 var(--font-note); letter-spacing: .12em; text-align: left; text-transform: uppercase; text-wrap: balance; color: var(--on-dark-soft); }
+.pills[data-kind='never'] .pill { border-style: dashed; background: transparent; }
+.pillIcon { color: var(--gold-soft); }
+
+/* The footnote under "What we never collect", in the footer's body type. */
+.hostNote { max-width: 520px; margin: 0; font-family: var(--font-body), Georgia, serif; font-size: 14px; line-height: 1.6; color: var(--on-dark-body); text-wrap: balance; }
+
+/* The band's sign-off, in the site footer's type (components/ui/Footer.module.css)
+   on maroon: a hairline, then the opt-out control on the left and questions on
+   the right. Stacks under 720px. */
+.privacyFoot { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px 48px; width: 100%; max-width: 980px; margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--on-dark-line); text-align: left; }
+.footCol { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.support { align-items: flex-end; text-align: right; }
+.footLabel { margin: 0 0 12px; font: 400 11px/14px var(--font-note); letter-spacing: .13em; text-transform: uppercase; color: var(--on-dark-body); }
+.footLink { padding-block: 4px; font-family: var(--font-display); font-size: 14px; font-weight: 500; line-height: 19px; color: var(--on-dark); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--on-dark) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; transition: color 180ms, text-decoration-color 180ms; }
+.footLink:hover { color: var(--gold-soft); text-decoration-color: var(--gold-soft); }
+.footLink:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+.footText { margin: 2px 0 0; font-family: var(--font-body), Georgia, serif; font-size: 14px; line-height: 1.6; color: var(--on-dark-body); }
 
 @media (max-width: 1023px) {
-  .formSection { grid-template-columns: 1fr; }
-  .boardGrid { grid-template-columns: 1fr; }
-  .copy { max-width: 640px; }
+  .join { grid-template-columns: minmax(0, 1fr); }
+  .joinCopy { max-width: 640px; }
 }
-@media (max-width: 899px) {
-  .stepsHead { flex-direction: column; align-items: flex-start; }
-  .stepList { grid-template-columns: 1fr; gap: 48px; }
-  .heading { font-size: 56px; }
+
+/* Narrower than the pill rows: one centred column of tiles, no ragged wraps. */
+@media (max-width: 900px) {
+  .ledgerLabel { max-width: 520px; }
+  .pills { flex-direction: column; align-items: stretch; width: 100%; max-width: 520px; }
+}
+
+@media (max-width: 719px) {
+  .privacyFoot { flex-direction: column; max-width: 520px; margin-top: 48px; padding-top: 32px; }
+  .support { align-items: flex-start; text-align: left; }
+}
+
+@media (max-width: 520px) {
+  .cardStage { padding-top: 48px; }
+  .memberSheet { inset: -44px -10px 18px 22px; }
+  .memberCard { transform: rotate(-2deg); }
+}
+
+/* The stamp sits beside the fields only while the card is wide enough. */
+@container (max-width: 470px) {
+  .memberRows { column-gap: 24px; }
+  .memberStamp { right: 10px; bottom: 30px; transform: rotate(-9deg) scale(.88); transform-origin: right bottom; }
+}
+@container (max-width: 400px) {
+  .memberCard { padding: 30px 24px 26px; }
+  .memberStamp { position: static; align-self: center; margin-top: -4px; transform: rotate(-6deg); }
 }

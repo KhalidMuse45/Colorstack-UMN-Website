@@ -49,7 +49,7 @@ Deploys need Cloudflare auth: run `npx wrangler login` once, or set `CLOUDFLARE_
 
 ## Join signups
 
-The join form posts to `/api/join`, a Pages Function that stores each signup in the `JOIN_SUBMISSIONS` KV namespace (one key per email). The binding lives in `web/wrangler.toml`, which is the source of truth for the Pages project's functions and is applied on deploy.
+The membership application (one form, shown on `/join-form` and in the Join tab of `/apply`) posts to `/api/join`, a Pages Function that accepts `@umn.edu` addresses only and stores each signup in the `JOIN_SUBMISSIONS` KV namespace (one key per email; a repeat email changes nothing). KV is the record of truth. Each new signup is also copied into the Airtable `Applications` table (when the Airtable secrets below are set); if that copy fails, the signup is still saved. `node web/scripts/sync-signups.mjs` (dry run) and `--write` re-copy KV into Airtable at any time. The binding lives in `web/wrangler.toml`, which is the source of truth for the Pages project's functions and is applied on deploy.
 
 Two optional secrets turn on an email safety net so no signup is lost silently:
 
@@ -69,7 +69,7 @@ Read stored signups with `npx wrangler kv key list --binding JOIN_SUBMISSIONS` (
 
 ## Applications and tracking
 
-The application page lives at `/apply` (static export writes `out/apply.html`): a general application and a board application, both posting to `/api/apply`, a Pages Function that writes one row per submission to Airtable. The board section on `/join-form`, the nav pill, and the hero CTA all switch between open and closed from two toggles.
+The application page lives at `/apply` (static export writes `out/apply.html`): the intern application (and the board application, when open) posts to `/api/apply`, a Pages Function that writes one row per submission to Airtable. The Join tab is the membership application described above. The board section on `/join-form`, the nav pill, and the hero CTA all switch between open and closed from two toggles.
 
 ### Airtable setup
 
@@ -80,7 +80,7 @@ The application page lives at `/apply` (static export writes `out/apply.html`): 
    npx wrangler pages secret put AIRTABLE_BASE_ID --project-name colorstackumn
    ```
 
-2. Optional overrides: `AIRTABLE_TABLE_APPLY` and `AIRTABLE_TABLE_BOARD` (defaults: `Applications` and `Board Applications`, set in `web/content/apply.ts`).
+2. Optional overrides: `AIRTABLE_TABLE_APPLY`, `AIRTABLE_TABLE_BOARD`, and `AIRTABLE_TABLE_INTERN` (defaults: `Applications`, `Board Applications`, and `Intern Applications`, set in `web/content/apply.ts`).
 
 3. Match columns. `web/content/apply.ts` is the single source of truth: every field's `airtable` value names the Airtable column it lands in. Create those columns in your base (text columns work for everything; multi-select chips are stored as comma-joined text), plus the attribution columns from `trackingColumns` (`Source`, `UTM Medium`, `UTM Campaign`, `Referrer Domain`, `Visit ID`, `First Seen At`). Set any to `''` to skip it. A missing column makes Airtable reject the write, and the form shows its fallback message.
 

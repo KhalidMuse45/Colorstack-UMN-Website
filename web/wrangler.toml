@@ -13,4 +13,5 @@ id = "cc5b1dcd046044b994581f44bec44ee7"
 # Secrets for the application forms (functions/api/apply.ts):
 #   npx wrangler pages secret put AIRTABLE_API_KEY --project-name colorstackumn
 #   npx wrangler pages secret put AIRTABLE_BASE_ID --project-name colorstackumn
-# Optional: AIRTABLE_TABLE_APPLY, AIRTABLE_TABLE_BOARD (defaults in content/apply.ts).
+# Optional: AIRTABLE_TABLE_APPLY, AIRTABLE_TABLE_BOARD, AIRTABLE_TABLE_INTERN
+# (defaults in content/apply.ts).

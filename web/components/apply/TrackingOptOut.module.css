@@ -1,0 +1,50 @@
+/*
+ * The opt-out control on the maroon privacy band, in the site footer's type
+ * (components/ui/Footer.module.css): Archivo for the control and links, Lora
+ * for the note. On maroon: cream text 10.5:1, the note at 72% 5.8:1, the
+ * gold focus ring 7.6:1 against the band.
+ */
+.wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+/* Same height in both states, so switching never nudges the note below. */
+.control { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: 44px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid color-mix(in srgb, var(--on-dark) 50%, transparent);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--on-dark);
+  font: 600 14px/19px var(--font-display);
+  cursor: pointer;
+  transition: background-color 180ms, border-color 180ms;
+}
+.button:hover { border-color: var(--on-dark); background: color-mix(in srgb, var(--on-dark) 10%, transparent); }
+
+.status { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: 600 14px/19px var(--font-display); color: var(--on-dark); }
+.status:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
+.statusIcon { flex: none; color: var(--gold-soft); }
+
+/* A text button, underlined like the footer's copy-email control. */
+.linkButton {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--on-dark);
+  font: 500 14px/19px var(--font-display);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-soft);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 180ms;
+}
+.linkButton:hover { color: var(--gold-soft); }
+
+.button:focus-visible,
+.linkButton:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 3px; }
+
+.note { max-width: 420px; margin: 0; font-family: var(--font-body), Georgia, serif; font-size: 14px; line-height: 1.6; color: var(--on-dark-body); text-wrap: pretty; }

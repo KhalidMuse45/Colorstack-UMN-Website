@@ -4,15 +4,18 @@
  * What it collects, and nothing else:
  *   - a share tag (?ref=khalid) or UTM values, allowlist-scrubbed
  *   - the referring site's hostname only (instagram.com), never a full URL
- *   - a random visit id held in localStorage (90 days), not tied to a person
+ *   - a random visit id held in localStorage, replaced 90 days after it was
+ *     made (using the site does not extend it), not tied to a person
  *   - the pathname of the page (/apply), never the query string
  *
  * What it can never see or store: IP addresses, user agents, device details,
  * full URLs, or anything outside the fields above. The server endpoint
  * (`functions/api/track.ts`) re-validates every value and reads no headers.
  *
- * Opt-out: add ?notrack to a link (remembered for the browser), or send the
- * browser's Do Not Track header. Both stop every event and every field.
+ * Opt-out: add ?notrack to a link (remembered for the browser), press the
+ * "Turn off tracking" button on /apply (same flag, via `setTrackingOptOut`),
+ * or send the browser's Do Not Track header. All stop every event and every
+ * field.
  */
 
 const ATTR_KEY = 'csum:attr';
@@ -79,7 +82,11 @@ export function trackingDisabled(): boolean {
   return false;
 }
 
-/** A random per-browser id, re-issued after 90 days of inactivity. */
+/**
+ * A random per-browser id. Its timestamp is set once, when the id is made, and
+ * never refreshed, so the id is replaced 90 days after creation however often
+ * the browser comes back.
+ */
 export function getVisitId(): string {
   const st = storage();
   if (st) {
@@ -133,6 +140,38 @@ export function getAttribution(): Attribution | null {
     return fresh;
   }
   return null;
+}
+
+/** Whether tracking is on, and if not, what turned it off. Reads only; sets nothing. */
+export type TrackingState = 'on' | 'opted-out' | 'dnt';
+
+/**
+ * For the opt-out control. Same checks as `trackingDisabled()`, without its
+ * side effect of saving the flag: the saved flag or ?notrack in the address
+ * bar is an opt-out, otherwise Do Not Track, otherwise on.
+ */
+export function readTrackingState(): TrackingState {
+  if (typeof window === 'undefined') return 'on';
+  if (storage()?.getItem(NOTRACK_KEY)) return 'opted-out';
+  if (new URLSearchParams(window.location.search).get('notrack') !== null) return 'opted-out';
+  if (navigator.doNotTrack === '1') return 'dnt';
+  return 'on';
+}
+
+/**
+ * Saves or clears this browser's opt-out, the same flag a ?notrack link
+ * sets. Clearing it does not turn tracking back on while ?notrack is still in
+ * the address bar or Do Not Track is on. Changes nothing about what tracking
+ * records when it is on.
+ */
+export function setTrackingOptOut(optOut: boolean): void {
+  const st = storage();
+  try {
+    if (optOut) st?.setItem(NOTRACK_KEY, '1');
+    else st?.removeItem(NOTRACK_KEY);
+  } catch {
+    /* storage full or blocked: ?notrack in the address bar still covers this page */
+  }
 }
 
 const sent = new Set<TrackEvent>();

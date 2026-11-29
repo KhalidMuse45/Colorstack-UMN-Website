@@ -8,7 +8,7 @@ import MeetTheBoard from '@/components/sections/MeetTheBoard';
 import FloatingCards from '@/components/whimsy/FloatingCards';
 import { getLanding, type Landing } from '@/lib/landing';
 import { JOIN_PATH } from '@/content/join';
-import { APPLY_OPEN, APPLY_PATH } from '@/content/apply';
+import { applyCta } from '@/lib/nav';
 import styles from './page.module.css';
 
 function Program({ program, index, className = '' }: { program: Landing['programs'][number]; index: number; className?: string }) {
@@ -30,7 +30,7 @@ export default async function Page() {
   const portrait = d.communityRoll[0];
   return (
     <main id="main-content">
-      <Hero wordmark={d.heroWordmark} eyebrow={d.heroEyebrow} lede={d.heroLede} primary={{ label: d.heroPrimaryCta, href: JOIN_PATH }} secondary={APPLY_OPEN ? { label: 'Apply to the board', href: APPLY_PATH } : undefined} photo={d.heroPhoto} caption={d.heroPhoto.caption} />
+      <Hero wordmark={d.heroWordmark} eyebrow={d.heroEyebrow} lede={d.heroLede} primary={{ label: d.heroPrimaryCta, href: JOIN_PATH }} secondary={applyCta.enabled ? { label: applyCta.label, href: applyCta.href } : undefined} photo={d.heroPhoto} caption={d.heroPhoto.caption} />
       <section className={`section container ${styles.mission}`} id="about" aria-labelledby="mission-heading">
         <div data-reveal><p className="eyebrow">01 / Our purpose</p><h2 id="mission-heading">{d.missionHeadline}</h2></div>
         <div className={styles.missionBody} data-reveal>{d.missionBody.map((p) => <p key={p}>{p}</p>)}<p className={styles.missionSignoff}>Building a space for <span>you.</span></p></div>

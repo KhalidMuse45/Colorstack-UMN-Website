@@ -20,5 +20,6 @@
 .number { font: 12px var(--font-mono, monospace); color: var(--ink-soft); letter-spacing: 0; }
 .sheetFoot { margin-top: auto; }
 .socials { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 32px; font: 14px var(--font-display); overflow-wrap: anywhere; }
-@media (max-width: 899px) { .links, .join { display: none; } .menuButton { display: block; } }
+/* Under 900px the header pills hide; the menu sheet's own pair (also .join) stays. */
+@media (max-width: 899px) { .links, .right .join { display: none; } .menuButton { display: block; } }
 @media (max-width: 420px) { .brand { font-size: 17px; } .inner { gap: 12px; min-height: 68px; } }

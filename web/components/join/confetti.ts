@@ -1,7 +1,7 @@
 import { tokens } from '@/lib/tokens';
 
 /**
- * A short, dependency-free confetti burst for the "You're on the list" moment.
+ * A short, dependency-free confetti burst for the membership confirmation.
  * Two cannons fire from `origin` (usually the confirmation note), paper
  * falls under gravity, and the canvas removes itself when the last piece
  * leaves the screen. Skipped entirely for prefers-reduced-motion.

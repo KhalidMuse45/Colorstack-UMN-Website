@@ -1,0 +1,117 @@
+/* The /apply hero card: dark split layout, the left column, the folder tabs,
+   and the cream note with the maroon sheet. Per the pen.dev redesign. */
+
+/* Board background with the design's maroon glow across the top (strongest
+   just left of center), fading back to the plain board by 1240 px. */
+.hero {
+  overflow-x: clip;
+  padding-block: clamp(88px, 8.5vw, 122px) clamp(40px, 3.5vw, 50px);
+  color: var(--on-dark);
+  background:
+    linear-gradient(to bottom, transparent 620px, var(--board-bg) 1240px),
+    linear-gradient(to right,
+      color-mix(in srgb, var(--maroon-deep) 9%, var(--board-bg)),
+      color-mix(in srgb, var(--maroon-deep) 46%, var(--board-bg)) 48%,
+      color-mix(in srgb, var(--maroon-deep) 32%, var(--board-bg))) top / 100% 1240px no-repeat,
+    var(--board-bg);
+}
+/* Row 1: left column + note. Row 2: the caption, bottom-left under the hero. */
+.heroGrid { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 600px); gap: 56px; justify-content: center; align-items: start; }
+
+/* Left column, top-aligned: the heading sits 70px below the top of the tabs. */
+.left { min-width: 0; padding-top: 70px; }
+.leftInner { display: flex; flex-direction: column; align-items: flex-start; animation: swapIn 180ms var(--ease) both; }
+@keyframes swapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.leftEyebrow { margin: 0 0 22px; font: 500 11px/1.3 var(--font-note); letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold); }
+.heading { margin: 0 0 24px; max-width: 12ch; font-size: clamp(52px, 6.1vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -.043em; color: var(--on-dark); }
+.body { max-width: 470px; margin: 0 0 48px; font-size: 18px; line-height: 1.6; color: var(--on-dark-soft); }
+.listLabel { margin: 0 0 16px; font: 500 11px/1.3 var(--font-note); letter-spacing: 1.3px; color: var(--on-dark-mute); }
+.caption { grid-column: 1; margin: 0; font: 400 11px/1.3 var(--font-note); letter-spacing: .55px; color: var(--on-dark-mute); }
+
+/* Roles list: exclusive accordion, collapsed by default. ApplyCard glides
+   each row open and shut (and keeps it exclusive) in script; data-closing marks
+   a row that is still open but on its way shut, so the toggle flips right away.
+   Row = [number 15px] 20px [title + toggle / one-liner]; details indent under the title. */
+.roles { width: 100%; margin-bottom: 44px; border-bottom: 1px solid var(--on-dark-line); }
+.role { border-top: 1px solid var(--on-dark-line); }
+.role summary { list-style: none; display: grid; grid-template-columns: 15px minmax(0, 1fr); column-gap: 20px; align-items: start; padding-block: 20px; cursor: pointer; }
+.role summary::-webkit-details-marker { display: none; }
+.role summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+.roleNum { font: 500 12px/1.9 var(--font-note); color: var(--gold); }
+.roleInfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.roleTitleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.roleTitle { margin: 0; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.35; letter-spacing: -.3px; color: var(--on-dark); }
+.roleToggle { display: inline-flex; align-items: center; gap: 6px; padding-top: 3px; flex: none; font-size: 13px; font-weight: 600; color: var(--gold); white-space: nowrap; }
+.roleToggle .chev { transition: transform 200ms var(--ease); }
+.role[open]:not([data-closing]) .roleToggle .chev { transform: rotate(180deg); }
+.role .hideLabel { display: none; }
+.role[open]:not([data-closing]) .hideLabel { display: inline; }
+.role[open]:not([data-closing]) .seeLabel { display: none; }
+.roleLine { margin: 0; font-size: 15px; line-height: 1.55; color: var(--on-dark-body); }
+/* The summary keeps its 20px bottom padding open or shut, so the details
+   start right under it. The outer box is the one whose height glides; the
+   padding lives on the inner box so a collapsed row really is 0px tall. */
+.roleBody { overflow: hidden; }
+.roleBodyInner { display: flex; flex-direction: column; gap: 18px; padding: 0 0 24px 35px; }
+.roleFactLabel { margin: 0 0 6px; font: 500 10.5px/1.3 var(--font-note); letter-spacing: 1.2px; color: var(--on-dark-mute); }
+.roleWhat { margin: 0; font-size: 15px; line-height: 1.6; color: var(--on-dark-soft); }
+.roleFacts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.roleFact { display: flex; flex-direction: column; }
+.roleFactValue { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--on-dark); }
+
+/* Cross-link to the other tab. */
+.cross { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.crossLabel { font: 500 11px/1.3 var(--font-note); letter-spacing: 1.3px; color: var(--on-dark-mute); }
+.crossLink { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--gold); font-size: 17px; font-weight: 700; cursor: pointer; }
+.crossLink:hover .crossArrow, .crossLink:focus-visible .crossArrow { transform: translateX(4px); }
+.crossLink:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 2px; }
+.crossArrow { transition: transform 180ms var(--ease); }
+.crossHint { font-size: 14px; color: var(--on-dark-mute); }
+
+/* Note stack: maroon sheet, then the cream note with the folder tabs on its top edge. */
+.noteStack { position: relative; padding-top: 44px; }
+/* The sheet starts 22px right of and 32px below the note's top-left, ends 24px
+   below it, and tilts 1.2deg about its own top-left (pen.dev geometry). */
+.sheet { position: absolute; top: 76px; left: 22px; right: -22px; bottom: -24px; border-radius: 2px; background: var(--maroon); box-shadow: 0 10px 24px rgba(26, 8, 16, .15); transform: rotate(1.2deg); transform-origin: 0 0; }
+/* The note tilts about its top-left too; scroll-margin keeps the tabs clear of the sticky header. */
+.note { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 36px; padding: 36px 40px; border-radius: 3px; background: var(--note); color: var(--ink); box-shadow: var(--note-shadow-dark); transform: rotate(-.5deg); transform-origin: 0 0; scroll-margin-top: 44px; }
+.note.impact { animation: dip 240ms ease both; }
+@keyframes dip { 0%, 100% { transform: rotate(-.5deg) translateY(0); } 40% { transform: rotate(-.5deg) translateY(2px); } }
+.panel { display: flex; flex-direction: column; gap: 36px; animation: swapIn 180ms var(--ease) both; }
+.panel[hidden] { display: none; }
+/* Tab height (44) + note padding (36): scroll targets inside a panel land with the tabs visible. */
+.panel, .panel > * { scroll-margin-top: 80px; }
+
+/* Folder tabs: absolutely placed on the note's top edge, 16px in, bottom-aligned. */
+.tabs { position: absolute; bottom: 100%; left: 16px; right: 16px; height: 44px; display: flex; align-items: flex-end; gap: 6px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 14px; border: 0; border-radius: 6px 6px 0 0; background: var(--tab-inactive); color: var(--ink-soft); font-size: 14px; font-weight: 600; letter-spacing: -.1px; white-space: nowrap; cursor: pointer; transition: color 160ms, background-color 160ms; }
+.tab:hover { color: var(--ink); }
+.tab.active { height: 44px; background: var(--note); color: var(--ink); }
+.tabLabel { white-space: nowrap; }
+.tabIcon { color: var(--maroon); flex: none; }
+.tab:not(.active) .tabIcon { color: var(--ink-soft); }
+.tab:focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
+.badge { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 18px; padding: 3px 5px; border-radius: 2px; background: var(--maroon); color: var(--gold); font: 600 9px/1 var(--font-note); letter-spacing: .9px; }
+
+@media (max-width: 1099px) {
+  .heroGrid { grid-template-columns: 1fr; gap: 72px; }
+  .left { padding-top: 0; }
+  .roles { margin-bottom: 36px; }
+  .caption { margin-top: -16px; }
+}
+@media (max-width: 559px) {
+  .note { padding: 28px 20px; transform: none; }
+  .panel, .panel > * { scroll-margin-top: 72px; }
+  /* No tilt on small screens; the sheet peeks 12px right and 14px below, inside the 20px gutter. */
+  .sheet { top: 60px; left: 12px; right: -12px; bottom: -14px; transform: none; }
+  .heading { font-size: 48px; }
+}
+/* Under 420px both tabs share the note's full width so neither label wraps at 360px. */
+@media (max-width: 419px) {
+  .tabs { left: 0; right: 0; gap: 4px; }
+  .tab { flex: 1 1 0; min-width: 0; justify-content: center; gap: 6px; padding: 0 8px; font-size: 13px; }
+  .badge { width: 6px; height: 6px; padding: 0; overflow: hidden; color: transparent; background: var(--gold); }
+}
+@media (max-width: 359px) {
+  .tabIcon { display: none; }
+}

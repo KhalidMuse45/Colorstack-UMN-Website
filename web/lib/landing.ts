@@ -17,7 +17,6 @@
  * than the chapter, and both are marked at their use site.
  */
 import {
-  MAILING_LIST,
   board,
   candids,
   community,
@@ -36,6 +35,7 @@ import {
   type BoardMember,
   type Channel,
 } from '@/content/landing';
+import { JOIN_PATH } from '@/content/join';
 
 export type Photo = {
   /**
@@ -202,7 +202,8 @@ export async function getLanding(): Promise<Landing> {
 
     deckPhotos: [...community.roll],
 
-    mailingListUrl: MAILING_LIST,
+    // The retired Logicform is never handed out: the one sign-up is the membership application.
+    mailingListUrl: JOIN_PATH,
 
     contactEmail: contact.email,
     channels: [...channels],

@@ -1,25 +1,49 @@
 /**
  * Cloudflare Pages Function behind the join form: POST /api/join.
  *
- * Validates the submission and stores it in the `JOIN_SUBMISSIONS` KV
- * namespace, one key per email so a double submit updates rather than
- * duplicates. The namespace is bound in wrangler.toml; without the binding the
- * endpoint answers 503 and the form shows its fallback message.
+ * One endpoint for every membership signup: /join-form and the Join tab on
+ * /apply. Accepts UMN X.500 addresses only (x500@umn.edu) and stores each
+ * signup in the `JOIN_SUBMISSIONS` KV namespace, one key per email
+ * (`signup:<email>`). KV is the record of truth. A repeat submission for an
+ * address already stored answers ok without overwriting the original signup,
+ * sending another notification, or writing to Airtable. The namespace is
+ * bound in wrangler.toml; without the binding the endpoint answers 503 and
+ * the form shows its fallback message.
  *
- * Safety net: when RESEND_API_KEY is set, each stored signup also emails a
- * notification (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults).
- * The email is best-effort and never blocks or fails the stored signup.
+ * Two request shapes, normalized into one record:
+ *   - the merged form (components/apply/useApplySubmit.ts):
+ *     { form: 'join', fields: { name, email, year, major, pronouns,
+ *       interests: 'A, B', linkedin, why, newsletter: 'on' | '' },
+ *       joinedFrom: 'Join page' | 'Apply page', tracking?, company }
+ *   - the original /join-form, which cached pages may still send:
+ *     { name, email, year, major, interests: string[], newsletter: boolean, company }
+ * Field rules (options, caps, Airtable columns) come from `applyFields` in
+ * content/apply.ts.
+ *
+ * After the KV write, two best-effort side effects that never block or fail
+ * the stored signup:
+ *   - when RESEND_API_KEY is set, a notification email
+ *     (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults);
+ *   - when AIRTABLE_API_KEY and AIRTABLE_BASE_ID are set, a copy in the
+ *     Airtable "Applications" table (AIRTABLE_TABLE_APPLY overrides the
+ *     name), upserted on Email. A failure is logged and the person still gets
+ *     ok. Signups that missed Airtable can be copied over again with
+ *     `node scripts/sync-signups.mjs` (dry run by default).
  *
  * Read the list with:
- *   npx wrangler kv key list --binding JOIN_SUBMISSIONS
+ *   npx wrangler kv key list --binding JOIN_SUBMISSIONS --remote --prefix signup:
  */
 
-type KV = { put(key: string, value: string): Promise<void> };
-type Env = {
+import { applyFields, joinColumns, joinedFromOptions, airtableDefaults, type JoinedFrom } from '../../content/apply';
+import { sanitizeTracking, text, trackingFields, upsertRow, type AirtableEnv, type AirtableFields, type Tracking } from '../_lib/airtable';
+
+type KV = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
+type Env = AirtableEnv & {
   JOIN_SUBMISSIONS?: KV;
   RESEND_API_KEY?: string;
   SIGNUP_NOTIFY_TO?: string;
   SIGNUP_NOTIFY_FROM?: string;
+  AIRTABLE_TABLE_APPLY?: string;
 };
 type Context = {
   request: Request;
@@ -27,15 +51,34 @@ type Context = {
   waitUntil(promise: Promise<unknown>): void;
 };
 
-const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad'];
-const INTERESTS = ['Workshops', 'Leadership', 'Community', 'Professional Development'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** UMN X.500 addresses only, checked after lowercasing. */
+const EMAIL = /^[^\s@]+@umn\.edu$/i;
+const JOINED_FROM: readonly string[] = Object.values(joinedFromOptions);
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+/**
+ * A field's rules from `applyFields`. The fallback cap (the original
+ * endpoint's) keeps signups working even if a field is renamed there.
+ */
+const rules = (name: string, max: number) => {
+  const f = applyFields.find((x) => x.name === name);
+  return { max: f?.max ?? max, options: f?.options ?? [], airtable: f?.airtable };
+};
+const NAME = rules('name', 120);
+const EMAIL_FIELD = rules('email', 200);
+const YEAR = rules('year', 20);
+const MAJOR = rules('major', 120);
+const PRONOUNS = rules('pronouns', 60);
+const INTERESTS = rules('interests', 200);
+const LINKEDIN = rules('linkedin', 200);
+const WHY = rules('why', 300);
 
+/**
+ * The KV record. The first seven keys are the original shape, which existing
+ * readers rely on; the rest are optional and only present when given.
+ */
 type Signup = {
   name: string;
   email: string;
@@ -44,7 +87,20 @@ type Signup = {
   interests: string[];
   newsletter: boolean;
   submittedAt: string;
+  pronouns?: string;
+  linkedin?: string;
+  why?: string;
+  joinedFrom?: JoinedFrom;
+  tracking?: Tracking;
 };
+
+/** Configured options only, deduped, in the order sent. Accepts an array or a comma-separated string. */
+function pickOptions(value: unknown, options: string[]): string[] {
+  const parts = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [];
+  const allowed = new Set(options);
+  const picked = parts.filter((p): p is string => typeof p === 'string').map((p) => p.trim()).filter((p) => allowed.has(p));
+  return [...new Set(picked)];
+}
 
 async function notifySignup(env: Env, record: Signup) {
   if (!env.RESEND_API_KEY) return;
@@ -59,6 +115,8 @@ async function notifySignup(env: Env, record: Signup) {
       `Major: ${record.major || '—'}`,
       `Interests: ${record.interests.length ? record.interests.join(', ') : '—'}`,
       `Newsletter: ${record.newsletter ? 'yes' : 'no'}`,
+      ...(record.why ? [`Why: ${record.why}`] : []),
+      ...(record.joinedFrom ? [`Joined from: ${record.joinedFrom}`] : []),
       `Submitted: ${record.submittedAt}`,
     ].join('\n'),
   };
@@ -70,6 +128,39 @@ async function notifySignup(env: Env, record: Signup) {
   if (!res.ok) console.error('Signup notification failed', res.status, await res.text());
 }
 
+/** The Airtable row for a signup. Column names come from content/apply.ts. */
+function signupFields(record: Signup): AirtableFields {
+  const values: Record<string, string | boolean | undefined> = {
+    name: record.name,
+    email: record.email,
+    year: record.year,
+    major: record.major,
+    pronouns: record.pronouns,
+    interests: record.interests.join(', '),
+    linkedin: record.linkedin,
+    why: record.why,
+    newsletter: record.newsletter,
+  };
+  const fields: AirtableFields = {};
+  for (const f of applyFields) {
+    const value = values[f.name];
+    if (f.airtable && value !== undefined && value !== '') fields[f.airtable] = value;
+  }
+  fields[joinColumns.signedUpAt] = record.submittedAt;
+  if (record.joinedFrom) fields[joinColumns.joinedFrom] = record.joinedFrom;
+  return { ...fields, ...trackingFields(record.tracking) };
+}
+
+async function mirrorToAirtable(env: Env, record: Signup) {
+  const table = env.AIRTABLE_TABLE_APPLY ?? airtableDefaults.tableApply;
+  const emailColumn = EMAIL_FIELD.airtable ?? 'Email';
+  try {
+    await upsertRow(env, table, signupFields(record), [emailColumn]);
+  } catch (err) {
+    console.error('Signup Airtable mirror failed', err instanceof Error ? err.message : err);
+  }
+}
+
 export async function onRequestPost({ request, env, waitUntil }: Context) {
   let data: Record<string, unknown>;
   try {
@@ -77,21 +168,54 @@ export async function onRequestPost({ request, env, waitUntil }: Context) {
   } catch {
     return json({ ok: false, error: 'Invalid request.' }, 400);
   }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return json({ ok: false, error: 'Invalid request.' }, 400);
 
   // Honeypot: real people never see this field.
   if (text(data.company, 200)) return json({ ok: true });
 
-  const name = text(data.name, 120);
-  const email = text(data.email, 200).toLowerCase();
-  if (!name || !EMAIL.test(email)) return json({ ok: false, error: 'Name and a valid email are required.' }, 422);
+  // The merged form nests its values under `fields`; the original form sends them flat.
+  const nested = !!data.fields && typeof data.fields === 'object' && !Array.isArray(data.fields);
+  const values = (nested ? data.fields : data) as Record<string, unknown>;
 
-  const year = YEARS.includes(text(data.year, 20)) ? text(data.year, 20) : '';
-  const interests = Array.isArray(data.interests) ? data.interests.filter((i): i is string => INTERESTS.includes(i as string)) : [];
+  const name = text(values.name, NAME.max);
+  const email = text(values.email, EMAIL_FIELD.max).toLowerCase();
+  if (!name || !EMAIL.test(email)) {
+    return json({ ok: false, error: 'A name and valid UMN X.500 email address (x500@umn.edu) are required.' }, 422);
+  }
+
+  // Browsers may send textarea line breaks as CRLF; count each as one character, as the form does.
+  const why = typeof values.why === 'string' ? values.why.replace(/\r\n/g, '\n').trim() : '';
+  if (why.length > WHY.max) return json({ ok: false, error: `Keep it to ${WHY.max} characters.` }, 422);
 
   if (!env.JOIN_SUBMISSIONS) return json({ ok: false, error: 'Signups are not configured yet.' }, 503);
 
-  const record: Signup = { name, email, year, major: text(data.major, 120), interests, newsletter: data.newsletter !== false, submittedAt: new Date().toISOString() };
-  await env.JOIN_SUBMISSIONS.put(`signup:${email}`, JSON.stringify(record));
+  const key = `signup:${email}`;
+  if (await env.JOIN_SUBMISSIONS.get(key)) return json({ ok: true });
+
+  const year = text(values.year, YEAR.max);
+  // The original form sends a boolean and defaults to yes; the merged form sends 'on' or ''.
+  const newsletter = nested ? values.newsletter === true || values.newsletter === 'on' : values.newsletter !== false;
+  const joinedFrom = (JOINED_FROM.includes(data.joinedFrom as string) ? data.joinedFrom : joinedFromOptions.joinPage) as JoinedFrom;
+  const pronouns = text(values.pronouns, PRONOUNS.max);
+  const linkedin = text(values.linkedin, LINKEDIN.max);
+  const tracking = sanitizeTracking(data.tracking);
+
+  const record: Signup = {
+    name,
+    email,
+    year: YEAR.options.includes(year) ? year : '',
+    major: text(values.major, MAJOR.max),
+    interests: pickOptions(values.interests, INTERESTS.options),
+    newsletter,
+    submittedAt: new Date().toISOString(),
+    ...(pronouns ? { pronouns } : {}),
+    ...(linkedin ? { linkedin } : {}),
+    ...(why ? { why } : {}),
+    joinedFrom,
+    ...(tracking ? { tracking } : {}),
+  };
+  await env.JOIN_SUBMISSIONS.put(key, JSON.stringify(record));
   waitUntil(notifySignup(env, record));
+  if (env.AIRTABLE_API_KEY && env.AIRTABLE_BASE_ID) waitUntil(mirrorToAirtable(env, record));
   return json({ ok: true });
 }
