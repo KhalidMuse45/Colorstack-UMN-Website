@@ -94,7 +94,7 @@ export const boardFields: ApplyField[] = [
 export type InternRole = { id: string; title: string; chip: string; line: string; what: string; hours: string; withWhom: string };
 
 export const internRoles: InternRole[] = [
-  { id: 'communications', title: 'Communications Intern (Outreach & Secretary)', chip: 'Communications',
+  { id: 'outreach', title: 'Outreach Intern', chip: 'Outreach',
     line: 'Outreach emails, meeting notes, and the newsletter.',
     what: 'Support corporate and community outreach by drafting emails and helping coordinate partnerships and collaborations. Assist with meeting notes, internal documents, member communications, and newsletters.',
     hours: '3–4 hrs', withWhom: 'Secretary and the Outreach & PR lead' },
