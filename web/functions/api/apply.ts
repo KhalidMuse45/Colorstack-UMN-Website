@@ -33,6 +33,13 @@ type Env = AirtableEnv & {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Board applications are closed. Their table, "Board Applications", does not
+ * exist yet: create it in the intern base (appUtrmTSt0NB5GLf), with the
+ * columns from boardFields in content/apply.ts, before setting this to true.
+ */
+const BOARD_SUBMISSIONS_OPEN: boolean = false;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -71,6 +78,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   const form = data.form === 'board' ? 'board' : data.form === 'intern' ? 'intern' : null;
   if (!form) return json({ ok: false, error: 'Unknown form.' }, 400);
+  if (form === 'board' && !BOARD_SUBMISSIONS_OPEN) {
+    return json({ ok: false, error: 'Board applications are closed right now.' }, 403);
+  }
   const fields = form === 'board' ? boardFields : internFields;
   const values = (data.fields ?? {}) as Record<string, unknown>;
 
