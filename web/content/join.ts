@@ -34,7 +34,7 @@ export const joinForm = {
   submit: 'Join the List',
   submitting: 'Saving your seat…',
   sign: 'see you at the next meeting!',
-  error: "Something went wrong on our end. Try again, or email us and we'll add you by hand.",
+  error: "Use your UMN X.500 email address (x500@umn.edu). If you still have trouble, try again or email us and we'll add you by hand.",
 };
 
 export const joinSuccess = {

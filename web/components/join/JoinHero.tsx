@@ -117,7 +117,7 @@ export default function JoinHero({ photo, email, instagram }: { photo: Photo; em
                 </label>
                 <label className={styles.field}>
                   <span className={styles.fieldLabel}>{f.email.label}</span>
-                  <input className={styles.input} name="email" type="email" autoComplete="email" inputMode="email" placeholder={f.email.placeholder} required maxLength={200} />
+                  <input className={styles.input} name="email" type="email" autoComplete="email" inputMode="email" placeholder={f.email.placeholder} required maxLength={200} pattern=".+@umn\.edu" />
                 </label>
               </div>
 
