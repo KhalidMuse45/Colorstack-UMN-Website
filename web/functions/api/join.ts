@@ -2,9 +2,10 @@
  * Cloudflare Pages Function behind the join form: POST /api/join.
  *
  * Validates the submission and stores it in the `JOIN_SUBMISSIONS` KV
- * namespace, one key per email so a double submit updates rather than
- * duplicates. The namespace is bound in wrangler.toml; without the binding the
- * endpoint answers 503 and the form shows its fallback message.
+ * namespace, one key per UMN email so repeat submissions don't overwrite the
+ * original signup or send another notification. The namespace is bound in
+ * wrangler.toml; without the binding the endpoint answers 503 and the form
+ * shows its fallback message.
  *
  * Safety net: when RESEND_API_KEY is set, each stored signup also emails a
  * notification (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults).
