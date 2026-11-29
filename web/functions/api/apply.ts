@@ -17,7 +17,7 @@
  *   AIRTABLE_BASE_ID       the base id (appXXXXXXXXXXXXXX)
  *   AIRTABLE_TABLE_BOARD   optional, defaults to "Board Applications"
  *   AIRTABLE_TABLE_INTERN  optional, defaults to "Intern Applications"
- * AIRTABLE_TABLE_APPLY ("Applications") is read by join.ts, not here.
+ * The join form writes a different base (Mailing List), from join.ts.
  *
  * Without the key the endpoint answers 503 and the forms show their
  * fallback message instead of failing silently.

@@ -1,8 +1,11 @@
 /**
  * Copy join signups from Cloudflare KV (the record of truth) into the Airtable
- * "Applications" table. Used once to migrate the signups that predate the
- * Airtable mirror in functions/api/join.ts, and any time later to re-sync
- * signups whose live mirror failed.
+ * Mailing List base, table "Signups" (app3FyCuGtYPVRFE5 / tbl59icRiZet1b1CQ,
+ * the same target as functions/api/join.ts; see airtableDefaults in
+ * content/apply.ts). Never the intern applications base. Used once to migrate
+ * the signups that predate the Airtable mirror, and any time later to re-sync
+ * signups whose live mirror failed. The 17 signups from before 2026-11-29 are
+ * already in the Mailing List base.
  *
  * Run from web/:
  *   node scripts/sync-signups.mjs              dry run: prints counts, writes nothing
@@ -10,8 +13,9 @@
  *   add --umn-only to skip addresses that are not @umn.edu
  *
  * Needs `wrangler login` (reads the live namespace with --remote) and
- * AIRTABLE_API_KEY + AIRTABLE_BASE_ID in web/.dev.vars (AIRTABLE_TABLE_APPLY
- * optional). Prints counts only: never names, emails, or the secrets.
+ * AIRTABLE_API_KEY in web/.dev.vars (AIRTABLE_JOIN_BASE_ID and
+ * AIRTABLE_JOIN_TABLE optional overrides). Prints counts only: never names,
+ * emails, or the secrets.
  *
  * Upserts are safe to repeat. A row already in Airtable for the same email
  * is updated with the KV values, not duplicated.
@@ -26,6 +30,9 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 
 const NAMESPACE_ID = 'cc5b1dcd046044b994581f44bec44ee7';
+/* Mailing List base and Signups table. Mirrors airtableDefaults.joinBase / joinTable in content/apply.ts. */
+const JOIN_BASE = 'app3FyCuGtYPVRFE5';
+const JOIN_TABLE = 'tbl59icRiZet1b1CQ';
 const PREFIX = 'signup:';
 const KV_CHUNK = 100;
 const AIRTABLE_BATCH = 10;
@@ -213,11 +220,11 @@ async function main() {
   const vars = readDevVars();
   const env = {
     key: vars.AIRTABLE_API_KEY || process.env.AIRTABLE_API_KEY,
-    base: vars.AIRTABLE_BASE_ID || process.env.AIRTABLE_BASE_ID,
-    table: vars.AIRTABLE_TABLE_APPLY || process.env.AIRTABLE_TABLE_APPLY || 'Applications',
+    base: vars.AIRTABLE_JOIN_BASE_ID || process.env.AIRTABLE_JOIN_BASE_ID || JOIN_BASE,
+    table: vars.AIRTABLE_JOIN_TABLE || process.env.AIRTABLE_JOIN_TABLE || JOIN_TABLE,
   };
-  if (!env.key || !env.base) {
-    console.error('AIRTABLE_API_KEY and AIRTABLE_BASE_ID must be set in web/.dev.vars.');
+  if (!env.key) {
+    console.error('AIRTABLE_API_KEY must be set in web/.dev.vars.');
     process.exit(1);
   }
 
