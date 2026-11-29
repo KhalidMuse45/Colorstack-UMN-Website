@@ -2,9 +2,10 @@
  * Cloudflare Pages Function behind the join form: POST /api/join.
  *
  * Validates the submission and stores it in the `JOIN_SUBMISSIONS` KV
- * namespace, one key per email so a double submit updates rather than
- * duplicates. The namespace is bound in wrangler.toml; without the binding the
- * endpoint answers 503 and the form shows its fallback message.
+ * namespace, one key per UMN email so repeat submissions don't overwrite the
+ * original signup or send another notification. The namespace is bound in
+ * wrangler.toml; without the binding the endpoint answers 503 and the form
+ * shows its fallback message.
  *
  * Safety net: when RESEND_API_KEY is set, each stored signup also emails a
  * notification (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults).
@@ -14,7 +15,7 @@
  *   npx wrangler kv key list --binding JOIN_SUBMISSIONS
  */
 
-type KV = { put(key: string, value: string): Promise<void> };
+type KV = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
 type Env = {
   JOIN_SUBMISSIONS?: KV;
   RESEND_API_KEY?: string;
@@ -29,7 +30,7 @@ type Context = {
 
 const YEARS = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad'];
 const INTERESTS = ['Workshops', 'Leadership', 'Community', 'Professional Development'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^[^\s@]+@umn\.edu$/i;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -83,15 +84,20 @@ export async function onRequestPost({ request, env, waitUntil }: Context) {
 
   const name = text(data.name, 120);
   const email = text(data.email, 200).toLowerCase();
-  if (!name || !EMAIL.test(email)) return json({ ok: false, error: 'Name and a valid email are required.' }, 422);
+  if (!name || !EMAIL.test(email)) {
+    return json({ ok: false, error: 'A name and valid UMN X.500 email address (x500@umn.edu) are required.' }, 422);
+  }
 
   const year = YEARS.includes(text(data.year, 20)) ? text(data.year, 20) : '';
   const interests = Array.isArray(data.interests) ? data.interests.filter((i): i is string => INTERESTS.includes(i as string)) : [];
 
   if (!env.JOIN_SUBMISSIONS) return json({ ok: false, error: 'Signups are not configured yet.' }, 503);
 
+  const key = `signup:${email}`;
+  if (await env.JOIN_SUBMISSIONS.get(key)) return json({ ok: true });
+
   const record: Signup = { name, email, year, major: text(data.major, 120), interests, newsletter: data.newsletter !== false, submittedAt: new Date().toISOString() };
-  await env.JOIN_SUBMISSIONS.put(`signup:${email}`, JSON.stringify(record));
+  await env.JOIN_SUBMISSIONS.put(key, JSON.stringify(record));
   waitUntil(notifySignup(env, record));
   return json({ ok: true });
 }

@@ -26,7 +26,7 @@ export const joinForm = {
   eyebrow: 'Join the list · About a minute',
   title: 'Tell us a little about you.',
   name: { label: 'Full name', placeholder: 'First and last name' },
-  email: { label: 'UMN email', placeholder: 'x500@umn.edu' },
+  email: { label: 'UMN email', placeholder: 'x500@umn.edu', mismatch: 'Use your UMN email address, like x500@umn.edu.' },
   year: { label: 'Year', options: ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad'] },
   major: { label: 'Major', placeholder: 'Computer Science, Data Science, MIS…' },
   interests: { label: 'What are you looking for?', options: ['Workshops', 'Leadership', 'Community', 'Professional Development'] },

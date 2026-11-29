@@ -49,7 +49,7 @@ Deploys need Cloudflare auth: run `npx wrangler login` once, or set `CLOUDFLARE_
 
 ## Join signups
 
-The join form posts to `/api/join`, a Pages Function that stores each signup in the `JOIN_SUBMISSIONS` KV namespace (one key per email). The binding lives in `web/wrangler.toml`, which is the source of truth for the Pages project's functions and is applied on deploy.
+The join form posts to `/api/join`, a Pages Function that accepts UMN X.500 email addresses (`@umn.edu`) and stores signups in the `JOIN_SUBMISSIONS` KV namespace (one key per email). Repeat submissions for an existing address are acknowledged without replacing the original signup or sending another notification. The binding lives in `web/wrangler.toml`, which is the source of truth for the Pages project's functions and is applied on deploy.
 
 Two optional secrets turn on an email safety net so no signup is lost silently:
 
