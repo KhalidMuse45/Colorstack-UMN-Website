@@ -10,8 +10,11 @@ pages_build_output_dir = "out"
 binding = "JOIN_SUBMISSIONS"
 id = "cc5b1dcd046044b994581f44bec44ee7"
 
-# Secrets for the application forms (functions/api/apply.ts):
+# Airtable secrets. Two bases, one per form (see airtableDefaults in content/apply.ts):
 #   npx wrangler pages secret put AIRTABLE_API_KEY --project-name colorstackumn
+#     one personal access token with access to BOTH bases
 #   npx wrangler pages secret put AIRTABLE_BASE_ID --project-name colorstackumn
-# Optional: AIRTABLE_TABLE_APPLY, AIRTABLE_TABLE_BOARD, AIRTABLE_TABLE_INTERN
-# (defaults in content/apply.ts).
+#     the intern applications base only (functions/api/apply.ts)
+# The join form writes the Mailing List base, set in content/apply.ts
+# (optional overrides: AIRTABLE_JOIN_BASE_ID, AIRTABLE_JOIN_TABLE).
+# Optional intern-base table overrides: AIRTABLE_TABLE_BOARD, AIRTABLE_TABLE_INTERN.

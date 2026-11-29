@@ -24,10 +24,12 @@
  * the stored signup:
  *   - when RESEND_API_KEY is set, a notification email
  *     (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults);
- *   - when AIRTABLE_API_KEY and AIRTABLE_BASE_ID are set, a copy in the
- *     Airtable "Applications" table (AIRTABLE_TABLE_APPLY overrides the
- *     name), upserted on Email. A failure is logged and the person still gets
- *     ok. Signups that missed Airtable can be copied over again with
+ *   - when AIRTABLE_API_KEY is set, a copy in the Mailing List base, table
+ *     "Signups" (airtableDefaults.joinBase / joinTable in content/apply.ts;
+ *     AIRTABLE_JOIN_BASE_ID / AIRTABLE_JOIN_TABLE override), upserted on
+ *     Email. Never the intern base: that one is AIRTABLE_BASE_ID, apply.ts
+ *     only. A failure is logged and the person still gets ok. Signups that
+ *     missed Airtable can be copied over again with
  *     `node scripts/sync-signups.mjs` (dry run by default).
  *
  * Read the list with:
@@ -43,7 +45,10 @@ type Env = AirtableEnv & {
   RESEND_API_KEY?: string;
   SIGNUP_NOTIFY_TO?: string;
   SIGNUP_NOTIFY_FROM?: string;
-  AIRTABLE_TABLE_APPLY?: string;
+  /** Overrides airtableDefaults.joinBase (the Mailing List base). */
+  AIRTABLE_JOIN_BASE_ID?: string;
+  /** Overrides airtableDefaults.joinTable (Signups). */
+  AIRTABLE_JOIN_TABLE?: string;
 };
 type Context = {
   request: Request;
@@ -152,10 +157,11 @@ function signupFields(record: Signup): AirtableFields {
 }
 
 async function mirrorToAirtable(env: Env, record: Signup) {
-  const table = env.AIRTABLE_TABLE_APPLY ?? airtableDefaults.tableApply;
+  const base = env.AIRTABLE_JOIN_BASE_ID ?? airtableDefaults.joinBase;
+  const table = env.AIRTABLE_JOIN_TABLE ?? airtableDefaults.joinTable;
   const emailColumn = EMAIL_FIELD.airtable ?? 'Email';
   try {
-    await upsertRow(env, table, signupFields(record), [emailColumn]);
+    await upsertRow(env, base, table, signupFields(record), [emailColumn]);
   } catch (err) {
     console.error('Signup Airtable mirror failed', err instanceof Error ? err.message : err);
   }
@@ -216,6 +222,6 @@ export async function onRequestPost({ request, env, waitUntil }: Context) {
   };
   await env.JOIN_SUBMISSIONS.put(key, JSON.stringify(record));
   waitUntil(notifySignup(env, record));
-  if (env.AIRTABLE_API_KEY && env.AIRTABLE_BASE_ID) waitUntil(mirrorToAirtable(env, record));
+  if (env.AIRTABLE_API_KEY) waitUntil(mirrorToAirtable(env, record));
   return json({ ok: true });
 }

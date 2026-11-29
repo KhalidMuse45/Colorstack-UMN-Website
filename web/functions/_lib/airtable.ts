@@ -1,7 +1,8 @@
 /**
  * Shared helpers for the Pages Functions that write to Airtable:
- * functions/api/apply.ts (intern and board applications) and
- * functions/api/join.ts (signups, mirrored into the Applications table).
+ * functions/api/apply.ts (intern and board applications, intern base) and
+ * functions/api/join.ts (signups, mirrored into the Mailing List base). Which
+ * base is for what: see `airtableDefaults` in content/apply.ts.
  *
  * Not a route. Pages only routes a file under functions/ that exports an
  * onRequest* handler, and this module exports none. Keep it that way.
@@ -14,7 +15,9 @@
 import { trackingColumns } from '../../content/apply';
 
 export type AirtableEnv = {
+  /** Personal access token; one token with access to both bases. */
   AIRTABLE_API_KEY?: string;
+  /** The intern applications base (apply.ts). The join form does not use it. */
   AIRTABLE_BASE_ID?: string;
 };
 
@@ -104,8 +107,8 @@ export function trackingFields(tracking: Tracking | undefined): Record<string, s
   return record;
 }
 
-async function send(env: AirtableEnv, table: string, method: 'POST' | 'PATCH', body: unknown) {
-  const res = await fetch(`https://api.airtable.com/v0/${env.AIRTABLE_BASE_ID}/${encodeURIComponent(table)}`, {
+async function send(env: AirtableEnv, base: string | undefined, table: string, method: 'POST' | 'PATCH', body: unknown) {
+  const res = await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`, {
     method,
     headers: {
       authorization: `Bearer ${env.AIRTABLE_API_KEY}`,
@@ -119,18 +122,19 @@ async function send(env: AirtableEnv, table: string, method: 'POST' | 'PATCH', b
   }
 }
 
-/** Create one row. Throws (after logging) when Airtable refuses it. */
+/** Create one row in the intern applications base (AIRTABLE_BASE_ID). Throws (after logging) when Airtable refuses it. */
 export function createRow(env: AirtableEnv, table: string, fields: AirtableFields) {
-  return send(env, table, 'POST', { fields, typecast: false });
+  return send(env, env.AIRTABLE_BASE_ID, table, 'POST', { fields, typecast: false });
 }
 
 /**
- * Create one row, or update the row whose `mergeOn` columns match. Throws
- * (after logging) when Airtable refuses it, including when more than one row
- * matches.
+ * Create one row in `base`, or update the row whose `mergeOn` columns match.
+ * The base is explicit so the join form can never fall back to the intern
+ * base. Throws (after logging) when Airtable refuses it, including when more
+ * than one row matches.
  */
-export function upsertRow(env: AirtableEnv, table: string, fields: AirtableFields, mergeOn: string[]) {
-  return send(env, table, 'PATCH', {
+export function upsertRow(env: AirtableEnv, base: string, table: string, fields: AirtableFields, mergeOn: string[]) {
+  return send(env, base, table, 'PATCH', {
     performUpsert: { fieldsToMergeOn: mergeOn },
     records: [{ fields }],
     typecast: false,

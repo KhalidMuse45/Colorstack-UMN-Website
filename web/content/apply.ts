@@ -172,11 +172,25 @@ export const joinColumns = {
 export const joinedFromOptions = { joinPage: 'Join page', applyPage: 'Apply page' } as const;
 export type JoinedFrom = (typeof joinedFromOptions)[keyof typeof joinedFromOptions];
 
-/** Airtable tables. Override with secrets: AIRTABLE_TABLE_APPLY / _BOARD / _INTERN. */
+/**
+ * Airtable: two bases, one per form. Never point one form at the other's base.
+ *   - Intern (and board) applications: base "ColorStack UMN, Spring 2027 Intern
+ *     Applications" (appUtrmTSt0NB5GLf), table "Intern Applications". The base
+ *     id comes from the AIRTABLE_BASE_ID secret; functions/api/apply.ts writes it.
+ *   - Membership and mailing-list signups (the join form on /join-form and the
+ *     Join tab of /apply): base "ColorStack UMN, Mailing List"
+ *     (app3FyCuGtYPVRFE5), table "Signups" (tbl59icRiZet1b1CQ), set below.
+ *     functions/api/join.ts and scripts/sync-signups.mjs write it; the
+ *     AIRTABLE_JOIN_BASE_ID and AIRTABLE_JOIN_TABLE env vars override.
+ * One personal access token (the AIRTABLE_API_KEY secret) has access to both.
+ * Table overrides for the intern base: AIRTABLE_TABLE_BOARD / _INTERN.
+ */
 export const airtableDefaults = {
-  tableApply: 'Applications',
   tableBoard: 'Board Applications',
   tableIntern: 'Intern Applications',
+  /** Mailing List base and its Signups table, by id so a rename in Airtable can't break writes. */
+  joinBase: 'app3FyCuGtYPVRFE5',
+  joinTable: 'tbl59icRiZet1b1CQ',
 } as const;
 
 export const applyHero = {
