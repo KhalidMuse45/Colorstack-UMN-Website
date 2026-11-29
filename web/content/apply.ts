@@ -158,9 +158,9 @@ export const trackingColumns = {
 } as const;
 
 /**
- * Columns on the Applications table that only the join endpoint fills
- * (functions/api/join.ts). Option labels must match Airtable exactly: writes
- * use typecast: false.
+ * Columns on the Mailing List base's Signups table that only the join
+ * endpoint fills (functions/api/join.ts). Option labels must match Airtable
+ * exactly: writes use typecast: false.
  */
 export const joinColumns = {
   /** Original signup time, ISO. Rows copied from Cloudflare keep their own. */
