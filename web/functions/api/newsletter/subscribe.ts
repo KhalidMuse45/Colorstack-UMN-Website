@@ -89,7 +89,7 @@ function confirmationText(link: string) {
     '',
     'Someone, hopefully you, asked to get Chapter Notes at this address.',
     '',
-    'Chapter Notes is the monthly newsletter from ColorStack UMN: event invites, internship deadlines, and wins from members. It is free and comes about once a month.',
+    'Chapter Notes is the monthly newsletter from ColorStack UMN: event invites, internship deadlines, and wins from members. It comes about once a month.',
     '',
     'To confirm, open this link and press "Yes, subscribe me":',
     link,
