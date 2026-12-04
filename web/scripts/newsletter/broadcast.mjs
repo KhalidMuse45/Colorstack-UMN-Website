@@ -186,7 +186,29 @@ function runChecks({ html, text, meta }) {
   if (meta.issueSlug !== undefined && meta.issueSlug !== ISSUE) add(false, `meta.issueSlug is "${meta.issueSlug}", not "${ISSUE}"`, 'warn');
   if (/@resend\.dev$/i.test(meta.fromEmail.trim())) add(false, 'fromEmail is the resend.dev test sender, which only delivers to the account owner', 'warn');
 
-  return { results, links, size, httpImages: httpSrc.length };
+  return { results, links, size, httpImages: httpSrc.length, imageSrcs: imgs.map((im) => decodeEntities(im.attrs.src ?? '')).filter(Boolean) };
+}
+
+/**
+ * Fetch every image the way a mail client's image proxy would: each must answer
+ * 200 with an image content type. A well-formed URL can still 404 (a wrong
+ * --asset-base doubles the path), and then every reader sees broken images.
+ */
+async function checkImagesLoad(srcs) {
+  const out = [];
+  for (const src of [...new Set(srcs)]) {
+    const name = src.split('/').pop();
+    try {
+      const res = await fetch(src, { redirect: 'follow', signal: AbortSignal.timeout(10_000), headers: { 'user-agent': 'colorstackumn-scripts/1.0' } });
+      const type = res.headers.get('content-type') ?? '';
+      await res.arrayBuffer().catch(() => {});
+      const ok = res.ok && type.startsWith('image/');
+      out.push({ ok, label: ok ? `image loads: ${name}` : `image does not load: ${name} (${res.status} ${type || 'no content type'})` });
+    } catch (err) {
+      out.push({ ok: false, label: `image does not load: ${name} (${err?.name ?? 'error'})` });
+    }
+  }
+  return out;
 }
 
 function printLinks(links) {
@@ -334,12 +356,14 @@ async function main() {
   console.log(`From: ${fromHeader(meta)}`);
   console.log(`Reply-To: ${meta.replyTo}`);
 
-  const { results, links, size, httpImages } = runChecks(issue);
+  const { results, links, size, httpImages, imageSrcs } = runChecks(issue);
   console.log(`HTML size: ${(size / 1024).toFixed(1)} KB`);
   printLinks(links);
   console.log('Checks:');
   for (const r of results) console.log(`  ${r.level.toUpperCase()} ${r.label}`);
-  const failures = results.filter((r) => r.level === 'fail').length;
+  const loads = await checkImagesLoad(imageSrcs);
+  for (const r of loads) console.log(`  ${r.ok ? 'PASS' : 'FAIL'} ${r.label}`);
+  const failures = results.filter((r) => r.level === 'fail').length + loads.filter((r) => !r.ok).length;
   const warnings = results.filter((r) => r.level === 'warn').length;
 
   if (hasResendKey()) {
@@ -369,6 +393,8 @@ async function main() {
   if (!hasResendKey()) fail(`--${MODE} needs RESEND_API_KEY (Full access) in web/.dev.vars.`);
   if (MODE === 'draft') {
     if (httpImages) fail('Refusing --draft: images load over http. Rebuild with https image URLs.');
+    const offSite = imageSrcs.filter((src) => { try { return !isSiteHost(new URL(src).hostname); } catch { return true; } });
+    if (offSite.length) fail(`Refusing --draft: ${offSite.length} image(s) load from a test host, not ${SITE_HOST}. Rebuild without --asset-base.`);
     if (!vars.RESEND_SEGMENT_ID) fail('--draft needs RESEND_SEGMENT_ID in web/.dev.vars.');
     await createDraft(issue, vars);
   } else {

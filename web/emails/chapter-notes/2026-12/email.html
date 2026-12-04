@@ -18,12 +18,17 @@
   from emailTokens in lib/tokens.ts. {{assetBase}} and {{meta.*}} come from the
   build flags and meta.json.
 
-  Three style blocks, on purpose:
+  Four style blocks, on purpose:
   1. the plain one is inlined by juice and then dropped;
   2. data-embed (kept): resets and the phone layout, simple selectors only,
      so Gmail keeps it;
   3. data-embed (kept): dark mode and client hacks. Gmail ignores dark mode and
-     may drop a block with selectors it dislikes, so these live apart from 2.
+     may drop a block with selectors it dislikes, so these live apart from 2;
+  4. data-embed (kept): Gmail's own dark mode, which inverts every color.
+     Its rules match only in Gmail (`u + .body`) and keep the fixed brand
+     colors: the dark masthead, the maroon band, gold buttons and chips.
+     Locks and text fixes live in one block so they apply together or not at
+     all; a lock without its text fix would leave dark text on a dark ground.
 
   Inline styles are the phone layout (24px section padding, no page padding,
   nothing nowrap that could push past 320px), so the email still fits a phone
@@ -125,6 +130,35 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 [data-ogsb] .ks-light, [data-ogsc] .ks-light { display: none !important; }
 [data-ogsb] .ks-dark, [data-ogsc] .ks-dark { display: block !important; max-height: none !important; overflow: visible !important; }
 </style>
+<style data-embed>
+/* Gmail apps ignore prefers-color-scheme and invert colors themselves.
+   A one-color gradient is never inverted, so gm-* backgrounds stay put.
+   gm-light: light text on a locked ground. Gmail inverts the text and the two
+   black grounds; difference then screen turn it back (light mode: no-op).
+   gm-ink: dark text on a locked gold ground, the same idea with multiply.
+   gm-tint: colored text (gold, teal). The gm-light pair can only bring back
+   neutral text, so the text is drawn white and multiplied by a locked color
+   layer, then screened onto the ground. Teal uses the lighter dark-mode teal
+   so it keeps 4.5:1 on the terminal after Gmail dims it. */
+u + .body .gm-hero { background-image: linear-gradient({{em.hero}}, {{em.hero}}) !important; }
+u + .body .gm-rule { background-image: linear-gradient({{em.heroRule}}, {{em.heroRule}}) !important; }
+u + .body .gm-edge { background-image: linear-gradient({{em.terminalBorder}}, {{em.terminalBorder}}) !important; }
+u + .body .gm-code { background-image: linear-gradient({{em.code}}, {{em.code}}) !important; }
+u + .body .gm-pink { background-image: linear-gradient({{em.dotPink}}, {{em.dotPink}}) !important; }
+u + .body .gm-gold { background-image: linear-gradient({{em.gold}}, {{em.gold}}) !important; }
+u + .body .gm-teal { background-image: linear-gradient({{em.teal}}, {{em.teal}}) !important; }
+u + .body .gm-band { background-image: linear-gradient({{em.band}}, {{em.band}}) !important; }
+u + .body .gm-chip { background-image: linear-gradient({{em.chipFill}}, {{em.chipFill}}) !important; }
+u + .body .gm-light { display: block; background-color: #000000; mix-blend-mode: screen; }
+u + .body .gm-light-in { display: block; background-color: #000000; mix-blend-mode: difference; }
+u + .body .gm-tint { display: block; mix-blend-mode: screen; }
+u + .body .gm-tint-gold { background-image: linear-gradient({{em.gold}}, {{em.gold}}); }
+u + .body .gm-tint-teal { background-image: linear-gradient({{em.dark.tagTeal}}, {{em.dark.tagTeal}}); }
+u + .body .gm-mul { display: block; background-color: #000000; mix-blend-mode: multiply; }
+u + .body .gm-tint .gm-light-in { color: #ffffff !important; }
+u + .body .gm-ink { display: block; background-color: #000000; mix-blend-mode: multiply; }
+u + .body .gm-ink-in { display: block; background-color: #ffffff; mix-blend-mode: difference; }
+</style>
 <!--[if mso]>
 <style>
 .sans, .sans a, h1, h2, h3 { font-family: Arial, Helvetica, sans-serif !important; }
@@ -132,7 +166,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 </style>
 <![endif]-->
 </head>
-<body class="em-page" style="margin: 0; padding: 0; width: 100%; word-spacing: normal;">
+<body class="body em-page" style="margin: 0; padding: 0; width: 100%; word-spacing: normal;">
 <!-- cn:preheader --><div style="display: none; max-height: 0; max-width: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; opacity: 0; color: {{em.page}};">{{meta.preheader}}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div><!-- /cn:preheader -->
 <div role="article" aria-roledescription="email" aria-label="Chapter Notes, December 2026" lang="en" dir="ltr">
 <table role="presentation" class="em-page" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -143,52 +177,61 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 
   <!-- 01 Masthead and intro: dark in both modes -->
   <tr>
-    <td class="hero-pad em-divider" bgcolor="{{em.hero}}" style="background-color: {{em.hero}}; padding: 24px 24px 35px 24px; mso-padding-alt: 32px 48px 47px 48px; border-bottom: 1px solid {{em.divider}};">
+    <td class="hero-pad em-divider gm-hero" bgcolor="{{em.hero}}" style="background-color: {{em.hero}}; padding: 24px 24px 35px 24px; mso-padding-alt: 32px 48px 47px 48px; border-bottom: 1px solid {{em.divider}};">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <td style="padding-bottom: 19px; border-bottom: 1px solid {{em.heroRule}};">
+          <td style="padding-bottom: 19px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td class="stack" valign="middle">
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
                       <td valign="middle" style="padding-right: 9px;"><img src="{{assetBase}}/newsletter/assets/2026-12/logo-mark@2x.png" width="24" height="24" alt="" style="display: block; border: 0; width: 24px; height: 24px;"></td>
-                      <td class="sans" valign="middle" style="font-size: 16px; line-height: 24px; letter-spacing: -0.6px; color: {{em.heroText}};"><strong style="font-weight: 800;">ColorStack</strong> UMN</td>
+                      <td class="sans" valign="middle" style="font-size: 16px; line-height: 24px; letter-spacing: -0.6px; color: {{em.heroText}};"><span class="gm-light"><span class="gm-light-in"><strong style="font-weight: 800;">ColorStack</strong> UMN</span></span></td>
                     </tr>
                   </table>
                 </td>
-                <td class="stack brand-issue mono" valign="middle" align="right" style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.gold}};">CHAPTER NOTES <span aria-hidden="true">&middot;</span> DECEMBER 2026</td>
+                <td class="stack brand-issue mono" valign="middle" align="right" style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.gold}};"><span class="gm-tint gm-tint-gold"><span class="gm-mul"><span class="gm-light-in">CHAPTER NOTES <span aria-hidden="true">&middot;</span> DECEMBER 2026</span></span></span></td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
+          <td class="gm-rule" height="1" bgcolor="{{em.heroRule}}" style="height: 1px; font-size: 1px; line-height: 1px; mso-line-height-rule: exactly; background-color: {{em.heroRule}};">&nbsp;</td>
+        </tr>
+        <tr>
           <td style="padding-top: 28px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="em-code" style="padding: 17px 19px; border: 1px solid {{em.terminalBorder}}; border-radius: 4px;">
+                <td class="gm-edge" bgcolor="{{em.terminalBorder}}" style="padding: 1px; background-color: {{em.terminalBorder}}; border-radius: 4px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                <td class="em-code gm-code" style="padding: 17px 19px; border-radius: 3px;">
                   <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                     <tr>
                       <td style="padding-bottom: 13px;">
                         <table role="presentation" aria-hidden="true" cellpadding="0" cellspacing="0" border="0">
                           <tr>
-                            <td class="dot" width="8" height="8" bgcolor="{{em.dotPink}}" style="background-color: {{em.dotPink}};">&nbsp;</td>
+                            <td class="dot gm-pink" width="8" height="8" bgcolor="{{em.dotPink}}" style="background-color: {{em.dotPink}};">&nbsp;</td>
                             <td width="6" style="width: 6px; font-size: 8px; line-height: 8px;">&nbsp;</td>
-                            <td class="dot" width="8" height="8" bgcolor="{{em.gold}}" style="background-color: {{em.gold}};">&nbsp;</td>
+                            <td class="dot gm-gold" width="8" height="8" bgcolor="{{em.gold}}" style="background-color: {{em.gold}};">&nbsp;</td>
                             <td width="6" style="width: 6px; font-size: 8px; line-height: 8px;">&nbsp;</td>
-                            <td class="dot" width="8" height="8" bgcolor="{{em.teal}}" style="background-color: {{em.teal}};">&nbsp;</td>
+                            <td class="dot gm-teal" width="8" height="8" bgcolor="{{em.teal}}" style="background-color: {{em.teal}};">&nbsp;</td>
                           </tr>
                         </table>
                       </td>
                     </tr>
                     <tr>
-                      <td class="mono" style="font-size: 13px; line-height: 17px; color: {{em.heroSoft}};"><span aria-hidden="true" style="font-weight: 600; color: {{em.gold}};">$</span>&nbsp;git checkout -b colorstack-intern</td>
+                      <td><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="mono" valign="top" aria-hidden="true" style="padding-right: 8px; font-size: 13px; line-height: 17px; font-weight: 600; color: {{em.gold}};"><span class="gm-tint gm-tint-gold"><span class="gm-mul"><span class="gm-light-in">$</span></span></span></td><td class="mono" valign="top" style="font-size: 13px; line-height: 17px; color: {{em.heroSoft}};"><span class="gm-light"><span class="gm-light-in">git checkout -b colorstack-intern</span></span></td></tr></table></td>
                     </tr>
                     <tr>
-                      <td class="mono" style="padding-top: 7px; font-size: 13px; line-height: 17px; color: {{em.heroSoft}};"><span aria-hidden="true" style="font-weight: 600; color: {{em.gold}};">$</span>&nbsp;git push origin intern</td>
+                      <td style="padding-top: 7px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="mono" valign="top" aria-hidden="true" style="padding-right: 8px; font-size: 13px; line-height: 17px; font-weight: 600; color: {{em.gold}};"><span class="gm-tint gm-tint-gold"><span class="gm-mul"><span class="gm-light-in">$</span></span></span></td><td class="mono" valign="top" style="font-size: 13px; line-height: 17px; color: {{em.heroSoft}};"><span class="gm-light"><span class="gm-light-in">git push origin intern</span></span></td></tr></table></td>
                     </tr>
                     <tr>
-                      <td class="mono" style="padding-top: 7px; font-size: 13px; line-height: 17px; font-weight: 600; color: {{em.teal}};">&#10003;&nbsp;applications open</td>
+                      <td class="mono" style="padding-top: 7px; font-size: 13px; line-height: 17px; font-weight: 600; color: {{em.teal}};"><span class="gm-tint gm-tint-teal"><span class="gm-mul"><span class="gm-light-in">&#10003;&nbsp;applications open</span></span></span></td>
+                    </tr>
+                  </table>
+                </td>
                     </tr>
                   </table>
                 </td>
@@ -198,18 +241,18 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
         </tr>
         <tr>
           <td style="padding-top: 36px;">
-            <h1 class="sans h1" style="margin: 0; font-size: 46px; line-height: 47px; font-weight: 800; letter-spacing: -1.9px; color: {{em.heroText}};">Intern applications<br>are open.</h1>
+            <h1 class="sans h1" style="margin: 0; font-size: 46px; line-height: 47px; font-weight: 800; letter-spacing: -1.9px; color: {{em.heroText}};"><span class="gm-light"><span class="gm-light-in">Intern applications<br>are open.</span></span></h1>
           </td>
         </tr>
         <tr>
-          <td class="sans hero-body" style="padding-top: 18px; font-size: 17px; line-height: 27px; color: {{em.heroSoft}};">We&rsquo;re building the next wave of Black and Latinx leaders in tech at UMN, and we want you on the team. Think of it as your first PR to the community: easy to open, big impact once it&rsquo;s merged.</td>
+          <td class="sans hero-body" style="padding-top: 18px; font-size: 17px; line-height: 27px; color: {{em.heroSoft}};"><span class="gm-light"><span class="gm-light-in">We&rsquo;re building the next wave of Black and Latinx leaders in tech at UMN, and we want you on the team. Think of it as your first PR to the community: easy to open, big impact once it&rsquo;s merged.</span></span></td>
         </tr>
         <tr>
           <td style="padding-top: 26px;">
             <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=hero_button" style="height: 47px; v-text-anchor: middle; width: 156px;" arcsize="13%" stroke="f" fillcolor="{{em.gold}}"><w:anchorlock/><center style="color: {{em.onGold}}; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold;">Apply now&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></center></v:roundrect><![endif]-->
             <!--[if !mso]><!--><table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td bgcolor="{{em.gold}}" style="background-color: {{em.gold}}; border-radius: 3px;"><a href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=hero_button" class="sans" style="display: block; padding: 15px 24px; border-radius: 3px; font-size: 16px; line-height: 17px; font-weight: 700; color: {{em.onGold}}; text-decoration: none;">Apply now&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></a></td>
+                <td class="gm-gold" bgcolor="{{em.gold}}" style="background-color: {{em.gold}}; border-radius: 3px;"><a href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=hero_button" class="sans gm-ink" style="display: block; border-radius: 3px; font-size: 16px; line-height: 17px; font-weight: 700; color: {{em.onGold}}; text-decoration: none;"><span class="gm-ink-in" style="display: block; padding: 15px 24px; border-radius: 3px;">Apply now&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></span></a></td>
               </tr>
             </table><!--<![endif]-->
           </td>
@@ -265,7 +308,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
                           <tr>
                             <td>
                               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                                <tr><td class="mono tag em-tag-gold">MENTORSHIP</td></tr>
+                                <tr><td class="mono tag em-tag-gold gm-gold" style="padding: 0;"><span class="gm-ink"><span class="gm-ink-in" style="display: block; padding: 3px 6px; border-radius: 2px;">MENTORSHIP</span></span></td></tr>
                               </table>
                             </td>
                           </tr>
@@ -337,10 +380,10 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
             <table role="presentation" aria-hidden="true" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td width="25%" style="padding: 0 3px 0 0;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="seg" height="6" bgcolor="{{em.band}}" style="background-color: {{em.band}};">&nbsp;</td></tr></table>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="seg gm-band" height="6" bgcolor="{{em.band}}" style="background-color: {{em.band}};">&nbsp;</td></tr></table>
                 </td>
                 <td width="25%" style="padding: 0 2px 0 1px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="seg" height="6" bgcolor="{{em.gold}}" style="background-color: {{em.gold}};">&nbsp;</td></tr></table>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="seg gm-gold" height="6" bgcolor="{{em.gold}}" style="background-color: {{em.gold}};">&nbsp;</td></tr></table>
                 </td>
                 <td width="25%" style="padding: 0 1px 0 2px;">
                   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="seg em-bg-teal" height="6">&nbsp;</td></tr></table>
@@ -414,14 +457,14 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 
   <!-- 04 Apply band: maroon in both modes -->
   <tr>
-    <td class="band-pad" align="center" bgcolor="{{em.band}}" style="background-color: {{em.band}}; padding: 36px 24px; mso-padding-alt: 48px; text-align: center;">
+    <td class="band-pad gm-band" align="center" bgcolor="{{em.band}}" style="background-color: {{em.band}}; padding: 36px 24px; mso-padding-alt: 48px; text-align: center;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <td align="center" style="padding: 6px 0 2px 0;"><img src="{{assetBase}}/newsletter/assets/2026-12/script-merge-light@2x.png" width="226" height="30" alt="pull request ready for review" class="sans" style="display: block; margin: 0 auto; border: 0; width: 226px; max-width: 100%; height: auto; font-size: 15px; line-height: 30px; font-style: italic; color: {{em.gold}};"></td>
+          <td align="center" style="padding: 6px 0 2px 0;"><img src="{{assetBase}}/newsletter/assets/2026-12/script-merge-light@2x.png" width="226" height="30" alt="pull request ready for review" class="sans" style="display: block; margin: 0 auto; border: 0; width: 226px; max-width: 100%; height: 30px; font-size: 15px; line-height: 30px; font-style: italic; color: {{em.gold}};"></td>
         </tr>
         <tr>
           <td align="center" style="padding-top: 18px;">
-            <h2 class="sans h-band" style="margin: 0; font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -1.6px; color: {{em.onBand}}; text-align: center;">Ready to merge?</h2>
+            <h2 class="sans h-band" style="margin: 0; font-size: 40px; line-height: 42px; font-weight: 800; letter-spacing: -1.6px; color: {{em.onBand}}; text-align: center;"><span class="gm-light"><span class="gm-light-in">Ready to merge?</span></span></h2>
           </td>
         </tr>
         <tr>
@@ -429,7 +472,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
             <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=apply_button" style="height: 49px; v-text-anchor: middle; width: 318px;" arcsize="12%" stroke="f" fillcolor="{{em.gold}}"><w:anchorlock/><center style="color: {{em.onGold}}; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold;">Apply to be a ColorStack Intern&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></center></v:roundrect><![endif]-->
             <!--[if !mso]><!--><table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
               <tr>
-                <td bgcolor="{{em.gold}}" style="background-color: {{em.gold}}; border-radius: 3px;"><a href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=apply_button" class="sans btn-band" style="display: block; padding: 16px 26px; border-radius: 3px; font-size: 16px; line-height: 17px; font-weight: 700; color: {{em.onGold}}; text-decoration: none;">Apply to be a ColorStack Intern&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></a></td>
+                <td class="gm-gold" bgcolor="{{em.gold}}" style="background-color: {{em.gold}}; border-radius: 3px;"><a href="https://colorstackumn.org/apply?utm_source=chapter_notes&amp;utm_medium=email&amp;utm_campaign=intern_apps_dec2026&amp;utm_content=apply_button" class="sans gm-ink" style="display: block; border-radius: 3px; font-size: 16px; line-height: 17px; font-weight: 700; color: {{em.onGold}}; text-decoration: none;"><span class="gm-ink-in btn-band" style="display: block; padding: 16px 26px; border-radius: 3px;">Apply to be a ColorStack Intern&nbsp;&nbsp;<span aria-hidden="true">&rarr;</span></span></a></td>
               </tr>
             </table><!--<![endif]-->
           </td>
@@ -438,8 +481,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
           <td align="center" style="padding-top: 18px;">
             <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto;">
               <tr>
-                <td class="mono" valign="middle" style="padding-right: 6px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.onBandSoft}};">APPLICATIONS</td>
-                <td class="mono" valign="middle" bgcolor="{{em.chipFill}}" style="background-color: {{em.chipFill}}; padding: 1px 5px; border: 1px solid {{em.chipStroke}}; border-radius: 2px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.gold}};">ROLLING</td>
+                <td class="mono" valign="middle" style="padding-right: 6px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.onBandSoft}};"><span class="gm-light"><span class="gm-light-in">APPLICATIONS</span></span></td>
+                <td class="mono gm-chip" valign="middle" bgcolor="{{em.chipFill}}" style="background-color: {{em.chipFill}}; padding: 1px 5px; border: 1px solid {{em.chipStroke}}; border-radius: 2px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.3px; color: {{em.gold}};"><span class="gm-tint gm-tint-gold"><span class="gm-mul"><span class="gm-light-in">ROLLING</span></span></span></td>
               </tr>
             </table>
           </td>
@@ -472,7 +515,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td class="sans em-text" style="font-size: 16px; line-height: 26px;">Questions? Just hit reply. We read everything.</td></tr>
         <tr>
-          <td style="padding: 10px 0 0 0;"><img class="ks-light sans" src="{{assetBase}}/newsletter/assets/2026-12/script-keep-stacking-light@2x.png" width="202" height="36" alt="Keep stacking" style="display: block; border: 0; width: 202px; max-width: 100%; height: auto; font-size: 18px; line-height: 36px; font-style: italic; color: {{em.accent}};"><!--[if !mso]><!--><img class="ks-dark sans" src="{{assetBase}}/newsletter/assets/2026-12/script-keep-stacking-dark@2x.png" width="202" height="36" alt="Keep stacking" style="display: none; mso-hide: all; max-height: 0; overflow: hidden; border: 0; width: 202px; max-width: 100%; height: auto; font-size: 18px; line-height: 36px; font-style: italic; color: {{em.dark.accent}};"><!--<![endif]--></td>
+          <td style="padding: 10px 0 0 0;"><img class="ks-light sans" src="{{assetBase}}/newsletter/assets/2026-12/script-keep-stacking-light@2x.png" width="202" height="36" alt="Keep stacking" style="display: block; border: 0; width: 202px; max-width: 100%; height: 36px; font-size: 18px; line-height: 36px; font-style: italic; color: {{em.accent}};"><!--[if !mso]><!--><img class="ks-dark sans" src="{{assetBase}}/newsletter/assets/2026-12/script-keep-stacking-dark@2x.png" width="202" height="36" alt="Keep stacking" style="display: none; mso-hide: all; max-height: 0; overflow: hidden; border: 0; width: 202px; max-width: 100%; height: 36px; font-size: 18px; line-height: 36px; font-style: italic; color: {{em.dark.accent}};"><!--<![endif]--></td>
         </tr>
         <tr><td class="sans em-text" style="padding-top: 6px; font-size: 15px; line-height: 16px; font-weight: 700;">The ColorStack UMN Board</td></tr>
       </table>

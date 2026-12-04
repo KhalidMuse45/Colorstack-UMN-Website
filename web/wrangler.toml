@@ -33,7 +33,7 @@ id = "cc5b1dcd046044b994581f44bec44ee7"
 #     https://colorstackumn.org/api/resend/webhook (events: contact.updated,
 #     contact.deleted only)
 # Optional:
-#   NEWSLETTER_FROM      defaults to "Chapter Notes <notes@mail.colorstackumn.org>"
+#   NEWSLETTER_FROM      defaults to "ColorStack UMN <notes@mail.colorstackumn.org>"
 #   SIGNUP_NOTIFY_FROM   sender of the board's signup notification; defaults to
 #                        Resend's test sender, so set it to an address on the
 #                        verified mail.colorstackumn.org domain

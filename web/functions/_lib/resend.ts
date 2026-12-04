@@ -27,7 +27,7 @@
 export type ResendEnv = { RESEND_API_KEY?: string };
 
 /** Chapter Notes sender on the verified sending domain. NEWSLETTER_FROM overrides it. */
-export const NEWSLETTER_FROM_DEFAULT = 'Chapter Notes <notes@mail.colorstackumn.org>';
+export const NEWSLETTER_FROM_DEFAULT = 'ColorStack UMN <notes@mail.colorstackumn.org>';
 /** Replies go to the chapter inbox. */
 export const NEWSLETTER_REPLY_TO = 'colorstk@umn.edu';
 
