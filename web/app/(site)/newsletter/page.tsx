@@ -25,8 +25,9 @@ export const metadata: Metadata = {
 /**
  * Chapter Notes, the chapter's monthly newsletter. A newspaper nameplate,
  * then the pitch beside the subscribe note (the /apply sticky-note stack),
- * then the latest issue on the cream band and the shared FAQ. The confirm
- * link lands back here with ?confirmed=1 or 0, which ConfirmBanner reads.
+ * then the latest issue on the cream band and the shared FAQ. The
+ * confirmation email links here with #confirm=<token>; ConfirmBanner asks
+ * before it subscribes anyone.
  */
 export default function NewsletterPage() {
   const latest = newsletterIssues[0];

@@ -4,8 +4,10 @@
  *
  * Step one of the Chapter Notes confirmed opt-in. It never subscribes anyone
  * by itself: it emails a signed link (functions/_lib/token.ts, valid 48
- * hours) to the address, and functions/api/newsletter/confirm.ts subscribes
- * the address when that link is opened. UMN addresses only.
+ * hours) to the address. The link opens /newsletter#confirm=<token>, which
+ * asks first; the "Yes, subscribe me" button there posts the token to
+ * functions/api/newsletter/confirm.ts, which subscribes the address. Opening
+ * the link alone subscribes nobody. UMN addresses only.
  *
  * Answers:
  *   400  body is not a JSON object
@@ -89,7 +91,7 @@ function confirmationText(link: string) {
     '',
     'Chapter Notes is the monthly newsletter from ColorStack UMN: event invites, internship deadlines, and wins from members. It is free and comes about once a month.',
     '',
-    'Confirm your subscription:',
+    'To confirm, open this link and press "Yes, subscribe me":',
     link,
     '',
     'This link expires in 48 hours.',
@@ -148,7 +150,8 @@ export async function onRequestPost({ request, env, waitUntil }: Context) {
   await kv.put(dayKey, String(sentToday + 1), { expirationTtl: DAILY_COUNTER_SECONDS });
 
   const token = await signToken(secret, email);
-  const link = `${new URL(request.url).origin}/api/newsletter/confirm?t=${encodeURIComponent(token)}`;
+  // The token goes in the fragment: browsers never send it to a server (see confirm.ts).
+  const link = `${new URL(request.url).origin}/newsletter#confirm=${encodeURIComponent(token)}`;
   waitUntil(sendConfirmation(env, email, link));
   return json({ ok: true });
 }

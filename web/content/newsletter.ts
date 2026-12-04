@@ -23,6 +23,9 @@ export const NEWSLETTER_ISSUES_PATH = '/newsletter/issues';
 /** Where the subscribe form posts `{ email, company }`. A Pages Function. */
 export const NEWSLETTER_SUBSCRIBE_ENDPOINT = '/api/newsletter/subscribe';
 
+/** Where the confirm button posts `{ t }`, the token from the email's link. A Pages Function. */
+export const NEWSLETTER_CONFIRM_ENDPOINT = '/api/newsletter/confirm';
+
 export type NewsletterIssue = {
   /** The month, `YYYY-MM`. Also the folder name and the `<time>` value. */
   slug: string;
@@ -114,19 +117,33 @@ export const subscribeForm = {
 };
 
 /**
- * The banner the confirm link lands on. The confirm Function redirects to
- * `/newsletter?confirmed=1` or `/newsletter?confirmed=0`.
+ * The banner at the top of /newsletter for the confirmation link. The email
+ * links to `/newsletter#confirm=<token>`; opening it only shows `ask`, and the
+ * button is what subscribes (components/newsletter/ConfirmBanner.tsx).
  */
 export const confirmBanner = {
+  ask: {
+    title: 'One more click.',
+    body: 'Press the button to get Chapter Notes at your UMN email.',
+    action: 'Yes, subscribe me',
+    sending: 'Confirming…',
+  },
   ok: {
     title: 'You’re subscribed to Chapter Notes.',
     body: 'The next issue comes to your UMN inbox.',
     link: 'Read the latest issue',
   },
+  /** The token is missing, altered or past its 48 hours. */
   failed: {
     title: 'That link expired or didn’t work.',
     body: 'Enter your email again for a fresh one.',
     action: 'Enter your email',
+  },
+  /** Our side failed (Resend, a missing secret, the network). The token may still be good. */
+  error: {
+    title: 'We couldn’t confirm that just now.',
+    body: 'Try again in a minute. Still stuck? Reply to the email and we’ll add you.',
+    action: 'Try again',
   },
 };
 
