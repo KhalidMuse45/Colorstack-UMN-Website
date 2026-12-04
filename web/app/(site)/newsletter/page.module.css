@@ -1,0 +1,79 @@
+/* /newsletter: Chapter Notes. A newspaper nameplate across the container,
+   then the pitch beside the subscribe note, then the cream latest-issue band
+   and the shared FAQ, the same section rhythm as /apply. The sticky note,
+   perks list and cross-link reuse the /apply and /join-form pieces. */
+
+/* Masthead. */
+.masthead { padding-block: clamp(36px, 4.5vw, 64px) clamp(80px, 8vw, 112px); overflow-x: clip; }
+
+/* Nameplate: a heavy ink rule, the mono imprint line, the title, a hairline. */
+.nameplate { padding-block: 14px clamp(22px, 2.6vw, 34px); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--line); }
+.imprint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 0; max-width: none; font: 600 11px/1.4 var(--font-note); letter-spacing: .13em; text-transform: uppercase; color: var(--maroon); }
+.imprintDate { color: var(--ink-soft); }
+.title { margin: clamp(14px, 1.8vw, 24px) 0 0; font-size: clamp(44px, 12.4vw, 172px); font-weight: 800; line-height: .92; letter-spacing: -.055em; color: var(--ink); }
+
+/* The pitch and the note. Desktop: the copy stacks on the left and the note
+   spans both rows on the right. Under 1024px the note moves up between the
+   pitch and the details, so the form is close to the top on a phone. */
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); grid-template-areas: 'intro form' 'details form'; grid-template-rows: auto 1fr; column-gap: clamp(48px, 7vw, 120px); padding-top: clamp(40px, 4.4vw, 60px); }
+.intro { grid-area: intro; }
+.details { grid-area: details; padding-top: 40px; }
+.formCol { grid-area: form; align-self: start; }
+
+.lede { margin: 0; max-width: 22ch; font-family: var(--font-body), Georgia, serif; font-size: clamp(26px, 2.5vw, 36px); line-height: 1.25; letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.body { margin: 20px 0 0; max-width: 520px; font-size: 18px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
+
+/* What's inside: a mono label, then the /apply membership perks list. */
+.insideLabel { margin: 0 0 14px; font: 600 11px/1.3 var(--font-note); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-soft); }
+.perks { max-width: 520px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.perks li { display: flex; align-items: center; gap: 18px; padding-block: 14px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.perks span { font: 400 12px var(--font-note); color: var(--maroon); }
+
+/* Over to membership, in the /apply card's cross-link language on paper. */
+.cross { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 36px; }
+.crossLabel { margin: 0; font: 500 11px/1.3 var(--font-note); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-soft); }
+.crossLink { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: var(--maroon); }
+.crossLink:hover .crossArrow, .crossLink:focus-visible .crossArrow, .allLink:hover .crossArrow, .allLink:focus-visible .crossArrow { transform: translateX(4px); }
+.crossLink:focus-visible, .allLink:focus-visible { outline-offset: 6px; border-radius: 2px; }
+.crossArrow { transition: transform 180ms var(--ease); }
+.crossHint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+/* The note: cream sheet at -1deg over a maroon sheet at 2deg, as on /apply. */
+.stack { margin: 22px 18px 30px 0; }
+.sheet { transform: translate(18px, 20px) rotate(2deg); }
+.note { padding: 42px clamp(24px, 3vw, 36px) 30px; transform: rotate(-1deg); }
+
+/* 01 / Latest issue: the cream band, in the FAQ's two-column grid. */
+.latestBand { background: var(--surface-warm); }
+.latest { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(40px, 7vw, 96px); padding-block: clamp(80px, 8vw, 112px); }
+.latestTitle { margin: 0 0 12px; font-size: clamp(40px, 3.9vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -.04em; }
+.latestBody { margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.allLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-size: 16px; font-weight: 700; color: var(--maroon); }
+
+/* 02 / Good questions: the shared Faq component. Only the spacing is ours. */
+.faq { padding-block: clamp(80px, 8vw, 112px) clamp(72px, 7vw, 96px); }
+
+@media (max-width: 1023px) {
+  .columns { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'form' 'details'; grid-template-rows: none; }
+  .formCol { width: 100%; max-width: 560px; padding-top: 32px; }
+  .details { padding-top: 40px; }
+}
+
+@media (max-width: 899px) {
+  .latest { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones: a tighter masthead so the subscribe button sits in the first
+   screen, and no tilt on the note (as on /join-form): the sheet peeks right
+   and below instead. */
+@media (max-width: 559px) {
+  .masthead { padding-top: 28px; }
+  .nameplate { padding-bottom: 20px; }
+  .columns { padding-top: 28px; }
+  .lede { font-size: 23px; }
+  .body { margin-top: 14px; font-size: 17px; }
+  .formCol { padding-top: 20px; }
+  .stack { margin: 18px 10px 26px 0; }
+  .sheet { transform: translate(10px, 12px); }
+  .note { padding: 36px 20px 24px; transform: none; }
+}

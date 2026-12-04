@@ -13,3 +13,6 @@ next-env.d.ts
 # Wrangler local env and image upload state
 .dev.vars*
 .r2-state.json
+
+# Built Chapter Notes issues (scripts/newsletter/build.mjs); the public copy lives in public/
+emails/**/dist/

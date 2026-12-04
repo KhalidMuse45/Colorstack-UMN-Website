@@ -18,3 +18,28 @@ id = "cc5b1dcd046044b994581f44bec44ee7"
 # The join form writes the Mailing List base, set in content/apply.ts
 # (optional overrides: AIRTABLE_JOIN_BASE_ID, AIRTABLE_JOIN_TABLE).
 # Optional intern-base table overrides: AIRTABLE_TABLE_BOARD, AIRTABLE_TABLE_INTERN.
+
+# Resend secrets (Chapter Notes and the signup notification):
+#   npx wrangler pages secret put RESEND_API_KEY --project-name colorstackumn
+#     Full access: contacts and segments need it, a sending-only key fails them
+#   npx wrangler pages secret put RESEND_SEGMENT_ID --project-name colorstackumn
+#     the "Chapter Notes" segment id; join.ts adds new contacts to it, and
+#     /api/newsletter/* answer 503 until it is set
+#   npx wrangler pages secret put NEWSLETTER_SIGNING_SECRET --project-name colorstackumn
+#     any long random string (e.g. `openssl rand -base64 32`); signs the
+#     48-hour confirmation links. Changing it voids links already sent.
+#   npx wrangler pages secret put RESEND_WEBHOOK_SECRET --project-name colorstackumn
+#     the `whsec_...` signing secret of the Resend webhook pointed at
+#     https://colorstackumn.org/api/resend/webhook (events: contact.updated,
+#     contact.deleted only)
+# Optional:
+#   NEWSLETTER_FROM      defaults to "ColorStack UMN <notes@mail.colorstackumn.org>"
+#   SIGNUP_NOTIFY_FROM   sender of the board's signup notification; defaults to
+#                        Resend's test sender, so set it to an address on the
+#                        verified mail.colorstackumn.org domain
+#   SIGNUP_NOTIFY_TO     defaults to colorstk@umn.edu
+# Without the Resend secrets signups still work; the newsletter endpoints
+# answer 503. KV keys these add to JOIN_SUBMISSIONS: `confirm:<email>`
+# (10-minute rate limit, `+tag` dropped), `confirm-day:<UTC date>` (daily
+# cap on confirmation emails) and `whk:<svix-id>` (1-day webhook dedupe),
+# all with a TTL.

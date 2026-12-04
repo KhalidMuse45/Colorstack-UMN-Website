@@ -1,0 +1,92 @@
+CHAPTER NOTES · DECEMBER 2026
+ColorStack UMN
+
+$ git checkout -b colorstack-intern
+$ git push origin intern
+✓ applications open
+
+
+INTERN APPLICATIONS ARE OPEN.
+
+We're building the next wave of Black and Latinx leaders in tech at UMN, and
+we want you on the team. Think of it as your first PR to the community: easy
+to open, big impact once it's merged.
+
+Apply now:
+https://colorstackumn.org/apply?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=hero_button
+
+
+------------------------------------------------------------
+// RELEASE NOTES
+WHAT SHIPS WITH THE ROLE.
+
+01 · NETWORK
+Join the national network.
+Be part of ColorStack's national chapter network and connect with students
+and leaders across the country.
+
+02 · MENTORSHIP
+Get mentored, learn the board.
+See how a student org actually runs, and get real leadership experience with
+a mentor beside you.
+
+03 · RECRUITING
+See how recruiting works.
+Learn how the hiring pipeline works from the inside, so you can use it
+yourself and help others through it.
+
+04 · CONFERENCE
+A shot at StackedUp.
+Interns may get the chance to attend StackedUp, ColorStack's national
+conference.
+
+
+------------------------------------------------------------
+THIS SEMESTER
+
+500+ attendees
+8 events
+Partnered with Google · Seagate · SHPE
+
+
+------------------------------------------------------------
+Pull request ready for review.
+READY TO MERGE?
+
+Apply to be a ColorStack Intern:
+https://colorstackumn.org/apply?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=apply_button
+
+Applications: rolling
+
+
+------------------------------------------------------------
+FORWARD TO A FRIEND
+Know someone in tech who'd be great at this?
+
+Forward this email or send them the link below. Every share helps more
+minority students get into tech.
+https://colorstackumn.org/apply?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=forward
+
+
+------------------------------------------------------------
+GET IN TOUCH
+Questions? Reach us.
+
+Email the board: colorstk@umn.edu
+Follow on Instagram: https://www.instagram.com/colorstackumn/
+Connect on LinkedIn: https://www.linkedin.com/company/colorstackumn/
+
+Keep stacking,
+The ColorStack UMN Board
+
+
+------------------------------------------------------------
+You're getting this because you signed up for ColorStack UMN updates at one
+of our events or on colorstackumn.org.
+
+Chapter Notes comes about once a month.
+
+View in browser: https://colorstackumn.org/newsletter/issues/2026-12/
+colorstackumn.org: https://colorstackumn.org/?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=footer
+
+Don't want Chapter Notes anymore? Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
