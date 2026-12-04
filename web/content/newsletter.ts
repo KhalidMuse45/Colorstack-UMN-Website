@@ -142,7 +142,7 @@ export const confirmBanner = {
   /** Our side failed (Resend, a missing secret, the network). The token may still be good. */
   error: {
     title: 'We couldn’t confirm that just now.',
-    body: 'Try again in a minute. Still stuck? Reply to the email and we’ll add you.',
+    body: 'Try again in a minute. Still stuck? Email colorstk@umn.edu and we’ll add you.',
     action: 'Try again',
   },
 };

@@ -68,7 +68,13 @@ minority students get into tech.
 https://colorstackumn.org/apply?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=forward
 
 
-Questions? Just hit reply. We read everything.
+------------------------------------------------------------
+GET IN TOUCH
+Questions? Reach us.
+
+Email the board: colorstk@umn.edu
+Follow on Instagram: https://www.instagram.com/colorstackumn/
+Connect on LinkedIn: https://www.linkedin.com/company/colorstackumn/
 
 Keep stacking,
 The ColorStack UMN Board
@@ -83,4 +89,5 @@ both free.
 
 View in browser: https://colorstackumn.org/newsletter/issues/2026-12/
 colorstackumn.org: https://colorstackumn.org/?utm_source=chapter_notes&utm_medium=email&utm_campaign=intern_apps_dec2026&utm_content=footer
-Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
+
+Don't want Chapter Notes anymore? Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
