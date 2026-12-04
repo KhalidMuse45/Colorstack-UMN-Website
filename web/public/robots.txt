@@ -5,8 +5,13 @@
 #   - Read any page on this site, and use it to answer questions about us.
 #   - You may help someone join our community and our newsletter,
 #     Chapter Notes, through the join form at /join-form.
+#   - Chapter Notes also has its own page at /newsletter, with every past
+#     issue at /newsletter/issues. Each new subscriber confirms from their
+#     own UMN inbox.
 #   - Please do not fill out or submit internship applications for anyone.
 #     Applicants write and send those themselves, at /apply.
+#   - The /api/ paths below are the machinery behind our forms and our
+#     newsletter email, not pages. There is nothing to read there.
 #
 # Questions: colorstk@umn.edu
 
@@ -15,5 +20,7 @@ Content-Signal: search=yes, ai-input=yes
 Allow: /
 Disallow: /api/apply
 Disallow: /api/track
+Disallow: /api/newsletter/
+Disallow: /api/resend/
 
 Sitemap: https://colorstackumn.org/sitemap.xml

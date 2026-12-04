@@ -1,8 +1,13 @@
 /**
  * Shared helpers for the Pages Functions that write to Airtable:
- * functions/api/apply.ts (intern and board applications, intern base) and
- * functions/api/join.ts (signups, mirrored into the Mailing List base). Which
+ * functions/api/apply.ts (intern and board applications, intern base),
+ * functions/api/join.ts (signups, mirrored into the Mailing List base), and
+ * the Chapter Notes Functions, functions/api/newsletter/confirm.ts and
+ * functions/api/resend/webhook.ts (the Signups Newsletter column). Which
  * base is for what: see `airtableDefaults` in content/apply.ts.
+ *
+ * Logs carry a label, the HTTP status and Airtable's error code only, never
+ * a response body: Airtable's messages can quote the submitted values.
  *
  * Not a route. Pages only routes a file under functions/ that exports an
  * onRequest* handler, and this module exports none. Keep it that way.
@@ -12,7 +17,7 @@
  * boundary, so every value is checked again before it is stored anywhere.
  */
 
-import { trackingColumns } from '../../content/apply';
+import { airtableDefaults, applyFields, trackingColumns } from '../../content/apply';
 
 export type AirtableEnv = {
   /** Personal access token; one token with access to both bases. */
@@ -20,6 +25,23 @@ export type AirtableEnv = {
   /** The intern applications base (apply.ts). The join form does not use it. */
   AIRTABLE_BASE_ID?: string;
 };
+
+/** The optional overrides for the Mailing List base and its Signups table. */
+export type SignupsEnv = AirtableEnv & { AIRTABLE_JOIN_BASE_ID?: string; AIRTABLE_JOIN_TABLE?: string };
+
+/**
+ * The Mailing List base's Signups table and its Email and Newsletter
+ * columns, resolved the same way as join.ts. Never the intern base.
+ */
+export function signupsTable(env: SignupsEnv) {
+  const column = (name: string, fallback: string) => applyFields.find((f) => f.name === name)?.airtable ?? fallback;
+  return {
+    base: env.AIRTABLE_JOIN_BASE_ID || airtableDefaults.joinBase,
+    table: env.AIRTABLE_JOIN_TABLE || airtableDefaults.joinTable,
+    emailColumn: column('email', 'Email'),
+    newsletterColumn: column('newsletter', 'Newsletter'),
+  };
+}
 
 /** One Airtable row. Checkbox columns take booleans, everything else strings. */
 export type AirtableFields = Record<string, string | boolean>;
@@ -107,8 +129,25 @@ export function trackingFields(tracking: Tracking | undefined): Record<string, s
   return record;
 }
 
+/**
+ * Airtable's error code (`INVALID_VALUE_FOR_COLUMN`, `UNKNOWN_FIELD_NAME`,
+ * ...) from an error response, or ''. Only the code: the message can quote
+ * the submitted value, an email included, so it never reaches the logs.
+ */
+async function errorType(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { error?: unknown };
+    const type = typeof body.error === 'string' ? body.error : (body.error as { type?: unknown } | undefined)?.type;
+    return typeof type === 'string' && /^[A-Z_]{1,64}$/.test(type) ? type : '';
+  } catch {
+    return '';
+  }
+}
+
+const tableUrl = (base: string | undefined, table: string) => `https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`;
+
 async function send(env: AirtableEnv, base: string | undefined, table: string, method: 'POST' | 'PATCH', body: unknown) {
-  const res = await fetch(`https://api.airtable.com/v0/${base}/${encodeURIComponent(table)}`, {
+  const res = await fetch(tableUrl(base, table), {
     method,
     headers: {
       authorization: `Bearer ${env.AIRTABLE_API_KEY}`,
@@ -117,7 +156,7 @@ async function send(env: AirtableEnv, base: string | undefined, table: string, m
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    console.error('Airtable write failed', res.status, await res.text());
+    console.error('Airtable write failed', res.status, await errorType(res));
     throw new Error(`airtable:${res.status}`);
   }
 }
@@ -139,4 +178,42 @@ export function upsertRow(env: AirtableEnv, base: string, table: string, fields:
     records: [{ fields }],
     typecast: false,
   });
+}
+
+/** A string literal for an Airtable formula: single-quoted, backslashes and quotes escaped. */
+export const formulaString = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+/**
+ * Set `fields` on the existing rows of `base` / `table` whose `emailColumn`
+ * matches `email`, ignoring case (at most 10 rows). Never creates a row:
+ * with no match it does nothing. Returns how many rows it updated. Throws
+ * (after logging the status) when Airtable refuses the lookup or the write.
+ * The Resend webhook and the newsletter confirm link use it, so test
+ * contacts and newsletter-only subscribers never create Signups rows.
+ */
+export async function updateRowsByEmail(
+  env: AirtableEnv,
+  base: string,
+  table: string,
+  emailColumn: string,
+  email: string,
+  fields: AirtableFields,
+): Promise<number> {
+  const query = new URLSearchParams({
+    filterByFormula: `LOWER({${emailColumn.replace(/[{}]/g, '')}})=${formulaString(email.trim().toLowerCase())}`,
+    maxRecords: '10',
+    'fields[]': emailColumn,
+  });
+  const res = await fetch(`${tableUrl(base, table)}?${query}`, {
+    headers: { authorization: `Bearer ${env.AIRTABLE_API_KEY}` },
+  });
+  if (!res.ok) {
+    console.error('Airtable lookup failed', res.status, await errorType(res));
+    throw new Error(`airtable:${res.status}`);
+  }
+  const { records } = (await res.json()) as { records?: { id?: unknown }[] };
+  const ids = (records ?? []).map((r) => r.id).filter((id): id is string => typeof id === 'string');
+  if (!ids.length) return 0;
+  await send(env, base, table, 'PATCH', { records: ids.map((id) => ({ id, fields })), typecast: false });
+  return ids.length;
 }

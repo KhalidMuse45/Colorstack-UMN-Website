@@ -1,0 +1,25 @@
+/* Issue rows, in the FAQ's ruled-list language (components/ui/Faq.module.css):
+   hairlines between rows, a display-font title that turns maroon on hover,
+   and a mono date like the member card's labels. */
+
+.list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.item { position: relative; display: grid; grid-template-columns: 136px minmax(0, 1fr) auto; align-items: baseline; gap: 10px 32px; padding-block: 28px 30px; border-top: 1px solid var(--line); }
+
+.date { font: 600 11px/1.3 var(--font-note); letter-spacing: .13em; text-transform: uppercase; color: var(--maroon); white-space: nowrap; }
+.copy { min-width: 0; }
+.title { margin: 0; font-size: clamp(24px, 2.3vw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -.035em; color: var(--ink); }
+.summary { margin: 10px 0 0; max-width: 560px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.read { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--maroon); white-space: nowrap; }
+
+/* The title's link covers the row. */
+.link { transition: color 180ms; }
+.link::after { content: ''; position: absolute; inset: 0; }
+.link:focus-visible { outline-offset: 4px; border-radius: 2px; }
+.item:hover .link { color: var(--maroon); }
+.arrow { transition: transform 180ms var(--ease); }
+.item:hover .arrow, .item:focus-within .arrow { transform: translateX(4px); }
+
+@media (max-width: 719px) {
+  .item { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 24px 26px; }
+  .read { margin-top: 2px; }
+}

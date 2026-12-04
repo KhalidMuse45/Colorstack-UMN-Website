@@ -20,10 +20,22 @@
  * Field rules (options, caps, Airtable columns) come from `applyFields` in
  * content/apply.ts.
  *
- * After the KV write, two best-effort side effects that never block or fail
- * the stored signup:
- *   - when RESEND_API_KEY is set, a notification email
- *     (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM override the defaults);
+ * After the KV write, best-effort side effects in waitUntil that never block
+ * or fail the stored signup:
+ *   - when RESEND_API_KEY is set, two Resend calls run side by side
+ *     (Promise.allSettled), each logging a short label and status on failure:
+ *       - the board notification email (SIGNUP_NOTIFY_TO / SIGNUP_NOTIFY_FROM
+ *         override the defaults; set SIGNUP_NOTIFY_FROM to an address on the
+ *         verified mail.colorstackumn.org domain);
+ *       - the Chapter Notes contact sync (syncContact in _lib/resend.ts): a
+ *         new contact is created unsubscribed unless the box was ticked, with
+ *         the first word of the name, in the RESEND_SEGMENT_ID segment (no
+ *         segment when unset). An existing contact only gets a missing first
+ *         name filled and the segment added: a signup never changes anyone's
+ *         subscription in Resend, either way. Resend is the source of truth
+ *         for who gets Chapter Notes; functions/api/resend/webhook.ts copies
+ *         unsubscribes back into `newsletter` here and in Airtable. Opting in
+ *         later goes through /newsletter (functions/api/newsletter/*.ts);
  *   - when AIRTABLE_API_KEY is set, a copy in the Mailing List base, table
  *     "Signups" (airtableDefaults.joinBase / joinTable in content/apply.ts;
  *     AIRTABLE_JOIN_BASE_ID / AIRTABLE_JOIN_TABLE override), upserted on
@@ -38,11 +50,14 @@
 
 import { applyFields, joinColumns, joinedFromOptions, airtableDefaults, type JoinedFrom } from '../../content/apply';
 import { sanitizeTracking, text, trackingFields, upsertRow, type AirtableEnv, type AirtableFields, type Tracking } from '../_lib/airtable';
+import { sendEmail, syncContact } from '../_lib/resend';
 
 type KV = { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> };
 type Env = AirtableEnv & {
   JOIN_SUBMISSIONS?: KV;
   RESEND_API_KEY?: string;
+  /** The Resend "Chapter Notes" segment new contacts join. Optional here. */
+  RESEND_SEGMENT_ID?: string;
   SIGNUP_NOTIFY_TO?: string;
   SIGNUP_NOTIFY_FROM?: string;
   /** Overrides airtableDefaults.joinBase (the Mailing List base). */
@@ -107,11 +122,11 @@ function pickOptions(value: unknown, options: string[]): string[] {
   return [...new Set(picked)];
 }
 
+/** The board's "New join signup" email. Logs a label and the status on failure, never the response body. */
 async function notifySignup(env: Env, record: Signup) {
-  if (!env.RESEND_API_KEY) return;
-  const payload = {
-    from: env.SIGNUP_NOTIFY_FROM ?? 'Chapter Notes <onboarding@resend.dev>',
-    to: [env.SIGNUP_NOTIFY_TO ?? 'colorstk@umn.edu'],
+  const res = await sendEmail(env, {
+    from: env.SIGNUP_NOTIFY_FROM || 'Chapter Notes <onboarding@resend.dev>',
+    to: [env.SIGNUP_NOTIFY_TO || 'colorstk@umn.edu'],
     subject: `New join signup: ${record.name}`,
     text: [
       `Name: ${record.name}`,
@@ -124,13 +139,27 @@ async function notifySignup(env: Env, record: Signup) {
       ...(record.joinedFrom ? [`Joined from: ${record.joinedFrom}`] : []),
       `Submitted: ${record.submittedAt}`,
     ].join('\n'),
-  };
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
   });
-  if (!res.ok) console.error('Signup notification failed', res.status, await res.text());
+  if (!res.ok) console.error('Signup notification failed', res.status);
+}
+
+/** The signup as a Resend contact. Never changes an existing contact's subscription (see syncContact). */
+async function syncSignupContact(env: Env, record: Signup) {
+  const res = await syncContact(env, {
+    email: record.email,
+    firstName: record.name.split(/\s+/)[0],
+    subscribed: record.newsletter,
+    segmentId: env.RESEND_SEGMENT_ID || undefined,
+  });
+  if (!res.ok) console.error('Signup contact sync failed', res.step, res.status);
+}
+
+/** Both Resend side effects, side by side; one failing never stops the other. */
+async function resendSideEffects(env: Env, record: Signup) {
+  if (!env.RESEND_API_KEY) return;
+  const [notified, synced] = await Promise.allSettled([notifySignup(env, record), syncSignupContact(env, record)]);
+  if (notified.status === 'rejected') console.error('Signup notification failed', 'error');
+  if (synced.status === 'rejected') console.error('Signup contact sync failed', 'error');
 }
 
 /** The Airtable row for a signup. Column names come from content/apply.ts. */
@@ -221,7 +250,7 @@ export async function onRequestPost({ request, env, waitUntil }: Context) {
     ...(tracking ? { tracking } : {}),
   };
   await env.JOIN_SUBMISSIONS.put(key, JSON.stringify(record));
-  waitUntil(notifySignup(env, record));
+  waitUntil(resendSideEffects(env, record));
   if (env.AIRTABLE_API_KEY) waitUntil(mirrorToAirtable(env, record));
   return json({ ok: true });
 }
