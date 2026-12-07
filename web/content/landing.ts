@@ -603,7 +603,6 @@ export interface BoardMember {
 
 export const board: BoardMember[] = [
   { id: 'abdirahman-omer', name: 'Abdirahman Omer', role: 'Secretary', year: 'Junior', major: 'CS', petPeeve: 'Pet peeve: people who walk slowly and take up the whole sidewalk.', src: '/images/board/board-abdirahman-omer.webp', alt: 'Portrait of Abdirahman Omer', width: 800, height: 800, accent: 'maroon' },
-  { id: 'abdullahi-abdi', name: 'Abdullahi Abdi', role: 'Academic & Professional Development', year: 'Senior', major: 'CS & Economics', petPeeve: 'Pet peeves: spoilers, movies and even experiences.', src: '/images/board/board-abdullahi-abdi.webp', alt: 'Portrait of Abdullahi Abdi', width: 800, height: 800, accent: 'gold' },
   { id: 'abdullahi-jamas', name: 'Abdullahi Jama', role: 'Treasurer', year: 'Senior', major: 'CS', petPeeve: 'Pet peeve: curiosity baiters.', src: '/images/board/board-abdullahi-jamas.webp', alt: 'Portrait of Abdullahi Jamas', width: 800, height: 800, accent: 'rose' },
   { id: 'adna', name: 'Adna Wardere', role: 'Outreach', year: 'Senior', major: 'CS', petPeeve: 'Pet peeve: sticky surfaces.', src: '/images/board/board-adna.webp', alt: 'Portrait of Adna', width: 800, height: 800, accent: 'teal' },
   { id: 'aisha-abdullahi', name: 'Aisha Abdullahi', role: 'Public Relations', year: 'Junior', major: 'CS', petPeeve: 'Pet peeve: close minded people.', src: '/images/board/board-aisha-abdullahi.webp', alt: 'Portrait of Aisha Abdullahi', width: 800, height: 1200, accent: 'pink' },
