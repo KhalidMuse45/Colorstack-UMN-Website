@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
  * Small stroke icons for the sticky notes and the join form. Same approach as
  * <Arrow>: inline SVG in currentColor, decorative, always aria-hidden.
  */
-export type IconName = 'instagram' | 'linkedin' | 'copy' | 'check' | 'mail-check' | 'calendar' | 'newspaper' | 'party' | 'plus' | 'minus' | 'arrow-left' | 'arrow-up' | 'arrow-right' | 'chevron-down' | 'clock' | 'users' | 'briefcase' | 'mail' | 'calendar-check' | 'loader';
+export type IconName = 'instagram' | 'linkedin' | 'copy' | 'check' | 'mail-check' | 'calendar' | 'newspaper' | 'party' | 'plus' | 'minus' | 'arrow-left' | 'arrow-up' | 'arrow-right' | 'chevron-down' | 'clock' | 'users' | 'briefcase' | 'mail' | 'calendar-check' | 'lock' | 'loader';
 
 const PATHS: Record<IconName, string> = {
   instagram: 'M7 2.5h10A4.5 4.5 0 0 1 21.5 7v10a4.5 4.5 0 0 1-4.5 4.5H7A4.5 4.5 0 0 1 2.5 17V7A4.5 4.5 0 0 1 7 2.5ZM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6ZM17.4 6.4v.1',
@@ -26,6 +26,7 @@ const PATHS: Record<IconName, string> = {
   briefcase: 'M2 7h20v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7ZM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16',
   mail: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7',
   'calendar-check': 'M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 10h18M9 16l2 2 4-4',
+  lock: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM7 11V7a5 5 0 0 1 10 0v4',
   /** Lucide loader-circle, spun with CSS for the sending state. */
   loader: 'M21 12a9 9 0 1 1-6.219-8.56',
 };

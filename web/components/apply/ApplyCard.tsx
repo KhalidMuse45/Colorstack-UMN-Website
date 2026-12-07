@@ -4,8 +4,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import Icon from '@/components/ui/Icon';
 import { toggleExclusive } from '@/components/ui/glideDetails';
 import ApplyForm from './ApplyForm';
+import InternClosed from './InternClosed';
 import InternForm from './InternForm';
-import { INTERN_OPEN, applyFields, applyForm, internHero, internRoles, internSubmittedHero, joinHero, joinedFromOptions } from '@/content/apply';
+import { INTERN_OPEN, applyFields, applyForm, internClosedHero, internHero, internRoles, internSubmittedHero, joinHero, joinHeroClosedCross, joinedFromOptions } from '@/content/apply';
 import { channels, contact } from '@/content/landing';
 import { track } from '@/lib/tracking';
 import ac from './ApplyCard.module.css';
@@ -13,7 +14,11 @@ import ac from './ApplyCard.module.css';
 type TabId = 'intern' | 'join';
 
 const instagram = channels.find((c) => c.label === 'Instagram')?.href ?? '/';
-const DEFAULT_TAB: TabId = INTERN_OPEN ? 'intern' : 'join';
+const DEFAULT_TAB: TabId = 'intern';
+/** Tab order, left to right: Join the community first, then the Intern tab. */
+const TAB_IDS: TabId[] = ['join', 'intern'];
+/** The Join tab's left column. While intern applications are closed, its cross-link points at the Intern tab's subscribe note. */
+const joinLeft = INTERN_OPEN ? joinHero : { ...joinHero, ...joinHeroClosedCross };
 
 /** Which tab a hash opens. Legacy #apply-general opens the Join tab. */
 function tabForHash(hash: string): TabId {
@@ -23,10 +28,12 @@ function tabForHash(hash: string): TabId {
 }
 
 /**
- * The /apply hero card: a paper note with two folder tabs (Intern
- * application, Join the community), the left column that swaps with the tab,
+ * The /apply hero card: a paper note with two folder tabs (Join the
+ * community, Intern application), the left column that swaps with the tab,
  * and the deep-link hash sync. Both panels stay mounted so typed input
- * survives switching tabs.
+ * survives switching tabs. While INTERN_OPEN is false the Intern tab stays,
+ * badged CLOSED: its panel is the Chapter Notes subscribe note
+ * (InternClosed) and its left column says applications are closed.
  */
 export default function ApplyCard() {
   // The server can't see the hash, so the first render always uses the
@@ -78,25 +85,31 @@ export default function ApplyCard() {
   }, []);
 
   function onTablistKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const ids: TabId[] = INTERN_OPEN ? ['intern', 'join'] : ['join'];
-    let index = ids.indexOf(tab);
-    if (event.key === 'ArrowRight') index = (index + 1) % ids.length;
-    else if (event.key === 'ArrowLeft') index = (index - 1 + ids.length) % ids.length;
+    let index = TAB_IDS.indexOf(tab);
+    if (event.key === 'ArrowRight') index = (index + 1) % TAB_IDS.length;
+    else if (event.key === 'ArrowLeft') index = (index - 1 + TAB_IDS.length) % TAB_IDS.length;
     else if (event.key === 'Home') index = 0;
-    else if (event.key === 'End') index = ids.length - 1;
+    else if (event.key === 'End') index = TAB_IDS.length - 1;
     else return;
     event.preventDefault();
-    switchTab(ids[index], true);
+    switchTab(TAB_IDS[index], true);
   }
 
   const crossTarget: TabId = internSent ? 'join' : tab === 'intern' ? 'join' : 'intern';
   const badge = !INTERN_OPEN ? 'CLOSED' : internSent ? 'SENT' : 'OPEN';
+  const internClosed = !INTERN_OPEN && tab === 'intern';
 
   return (
     <section className={ac.hero} id="apply-card" aria-label="Apply or join">
       <div className={`container ${ac.heroGrid}`}>
-        <div className={ac.left}>
-          {internSent ? (
+        {/* Closed, the short left column centers on the note (pen.dev); otherwise it hangs from the top. */}
+        <div className={`${ac.left} ${internClosed ? ac.leftCentered : ''}`}>
+          {internClosed ? (
+            <div key="closed" className={ac.leftInner}>
+              <h1 className={ac.heading}>{internClosedHero.heading[0]}<br />{internClosedHero.heading[1]}</h1>
+              <p className={`${ac.body} ${ac.bodyEnd}`}>{internClosedHero.body}</p>
+            </div>
+          ) : internSent ? (
             <div key="submitted" className={ac.leftInner}>
               <p className={ac.leftEyebrow}>{internSubmittedHero.eyebrow}</p>
               <h1 className={ac.heading}>{internSubmittedHero.heading[0]}<br />{internSubmittedHero.heading[1]}</h1>
@@ -160,12 +173,12 @@ export default function ApplyCard() {
             </div>
           ) : (
             <div key="join" className={ac.leftInner}>
-              <h1 className={ac.heading}>{joinHero.heading[0]}<br />{joinHero.heading[1]}</h1>
-              <p className={ac.body}>{joinHero.body}</p>
+              <h1 className={ac.heading}>{joinLeft.heading[0]}<br />{joinLeft.heading[1]}</h1>
+              <p className={ac.body}>{joinLeft.body}</p>
               <CrossLink
-                label={joinHero.crossLabel}
-                link={joinHero.crossLink}
-                hint={joinHero.crossHint}
+                label={joinLeft.crossLabel}
+                link={joinLeft.crossLink}
+                hint={joinLeft.crossHint}
                 onClick={() => switchTab(crossTarget, true)}
               />
             </div>
@@ -181,23 +194,6 @@ export default function ApplyCard() {
           >
             {/* The tabs live inside the note (as in the design) so they share its tilt. */}
             <div className={ac.tabs} role="tablist" aria-label="Choose a form" onKeyDown={onTablistKeyDown}>
-              {INTERN_OPEN && (
-                <button
-                  id="tab-intern"
-                  role="tab"
-                  type="button"
-                  aria-controls="panel-intern"
-                  aria-selected={tab === 'intern'}
-                  tabIndex={tab === 'intern' ? 0 : -1}
-                  className={`${ac.tab} ${tab === 'intern' ? ac.active : ''}`}
-                  onClick={() => switchTab('intern', false)}
-                  ref={(el) => { tabRefs.current.intern = el; }}
-                >
-                  <Icon name="briefcase" size={16} className={ac.tabIcon} />
-                  <span className={ac.tabLabel}>Intern application</span>
-                  <span className={ac.badge} aria-label={badge === 'OPEN' ? 'open' : badge === 'SENT' ? 'application sent' : 'closed'}>{badge}</span>
-                </button>
-              )}
               <button
                 id="tab-join"
                 role="tab"
@@ -212,13 +208,32 @@ export default function ApplyCard() {
                 <Icon name="users" size={16} className={ac.tabIcon} />
                 <span className={ac.tabLabel}>Join the community</span>
               </button>
+              <button
+                id="tab-intern"
+                role="tab"
+                type="button"
+                aria-controls="panel-intern"
+                aria-selected={tab === 'intern'}
+                tabIndex={tab === 'intern' ? 0 : -1}
+                className={`${ac.tab} ${tab === 'intern' ? ac.active : ''}`}
+                onClick={() => switchTab('intern', false)}
+                ref={(el) => { tabRefs.current.intern = el; }}
+              >
+                <Icon name="briefcase" size={16} className={ac.tabIcon} />
+                <span className={ac.tabLabel}>Intern application</span>
+                <span className={ac.badge} aria-label={badge === 'OPEN' ? 'open' : badge === 'SENT' ? 'application sent' : 'closed'}>{badge}</span>
+              </button>
             </div>
             <div className={ac.panel} id="panel-intern" role="tabpanel" aria-labelledby="tab-intern" hidden={tab !== 'intern'}>
-              <InternForm
-                instagram={instagram}
-                onSent={() => setInternSent(true)}
-                onStamp={() => setImpact(true)}
-              />
+              {INTERN_OPEN ? (
+                <InternForm
+                  instagram={instagram}
+                  onSent={() => setInternSent(true)}
+                  onStamp={() => setImpact(true)}
+                />
+              ) : (
+                <InternClosed onJoin={() => switchTab('join', true)} />
+              )}
             </div>
             <div className={ac.panel} id="panel-join" role="tabpanel" aria-labelledby="tab-join" hidden={tab !== 'join'}>
               <ApplyForm

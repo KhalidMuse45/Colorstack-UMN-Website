@@ -4,18 +4,21 @@ import TrackingOptOut from '@/components/apply/TrackingOptOut';
 import Faq from '@/components/ui/Faq';
 import Icon from '@/components/ui/Icon';
 import n from '@/components/notes/notes.module.css';
-import { goodQuestions, joinSection, privacyNote } from '@/content/apply';
+import { INTERN_OPEN, goodQuestions, joinSection, privacyNote } from '@/content/apply';
 import { contactEmail } from '@/lib/nav';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Apply · ColorStack UMN',
-  description: 'Apply for a Spring 2027 internship, or join the ColorStack UMN chapter. One page, two ways in.',
+  description: INTERN_OPEN
+    ? 'Apply for a Spring 2027 internship, or join the ColorStack UMN chapter. One page, two ways in.'
+    : 'Spring 2027 intern applications are closed. Subscribe to Chapter Notes to hear when new roles open, or join the ColorStack UMN chapter.',
 };
 
 /**
  * The application page: the two-tab card, then one rhythm below it (pen.dev
- * "apply — Intern Applications Open"): the cream membership band, the white
+ * "apply — Intern Applications Open", and "apply — Intern Applications
+ * Closed" while INTERN_OPEN is false): the cream membership band, the white
  * FAQ, the maroon privacy band, and the cream footer from the site layout.
  */
 export default function ApplyPage() {

@@ -2,7 +2,8 @@
  * Cloudflare Pages Function behind the application forms: POST /api/apply.
  *
  * Takes the intern interest form (`form: 'intern'`) and the board form
- * (`form: 'board'`); any other form is a 400. Membership signups, including
+ * (`form: 'board'`); any other form is a 400. Each answers 403 while its
+ * switch is off: INTERN_OPEN (content/apply.ts) and BOARD_SUBMISSIONS_OPEN. Membership signups, including
  * the Join tab on /apply, post to /api/join instead (functions/api/join.ts).
  *
  * Validates the submission, scrubs every value again (the client scrubbers
@@ -23,7 +24,7 @@
  * fallback message instead of failing silently.
  */
 
-import { boardFields, internFields, airtableDefaults, type ApplyField } from '../../content/apply';
+import { INTERN_OPEN, boardFields, internFields, airtableDefaults, type ApplyField } from '../../content/apply';
 import { createRow, sanitizeTracking, text, trackingFields, type AirtableEnv, type Tracking } from '../_lib/airtable';
 
 type Env = AirtableEnv & {
@@ -80,6 +81,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!form) return json({ ok: false, error: 'Unknown form.' }, 400);
   if (form === 'board' && !BOARD_SUBMISSIONS_OPEN) {
     return json({ ok: false, error: 'Board applications are closed right now.' }, 403);
+  }
+  // The same switch that swaps the Intern tab for the subscribe note, so a
+  // cached page or a direct POST cannot add rows after applications close.
+  if (form === 'intern' && !INTERN_OPEN) {
+    return json({ ok: false, error: 'Intern applications are closed right now.' }, 403);
   }
   const fields = form === 'board' ? boardFields : internFields;
   const values = (data.fields ?? {}) as Record<string, unknown>;
