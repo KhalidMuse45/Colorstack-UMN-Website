@@ -1,0 +1,39 @@
+/* The Chapter Notes subscribe form (SubscribeFields.tsx). The field, button,
+   error and honeypot come from the signup forms' shared field language
+   (ApplyForm.module.css); this file owns the email-and-button row and the
+   confirmation. Paragraphs reset the global `p` margin and 60ch cap. */
+
+.form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* Email and button share a row while the note is wide enough, then the
+   button drops under the field and takes the full width. The input's huge
+   flex-grow keeps the button at its natural size on one line. */
+.row { position: relative; display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.row .input { flex: 999 1 220px; width: auto; min-width: 0; }
+.row .submit { flex: 1 0 auto; min-height: 52px; }
+
+.error { margin: 0; max-width: none; padding: 12px 14px; border: 1px solid var(--maroon); border-radius: 3px; background: var(--paper); font-size: 14px; line-height: 1.5; color: var(--maroon); }
+.error a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.error:focus:not(:focus-visible) { outline: 0; }
+
+/* Confirmation, in the live region. */
+.live:empty { display: none; }
+.done { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 18px; border: 1px solid var(--note-line); border-radius: 3px; background: var(--paper); }
+.badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--maroon); color: var(--surface-warm); }
+.doneText { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 2px; }
+.doneTitle { margin: 0; max-width: none; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em; color: var(--ink); }
+.doneTitle:focus:not(:focus-visible) { outline: 0; }
+.doneBody { margin: 0; max-width: none; font-size: 15px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.again { grid-column: 2; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--maroon); font-size: 14px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color 180ms; }
+.again:hover { text-decoration-color: currentColor; }
+.again:focus-visible { outline-offset: 2px; border-radius: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .done { animation: land 360ms var(--ease) both; }
+}
+@keyframes land { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 420px) {
+  .done { grid-template-columns: minmax(0, 1fr); }
+  .again { grid-column: 1; }
+}

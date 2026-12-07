@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 're
 import Link from 'next/link';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import NoteHeader from './NoteHeader';
+import Stamp from './Stamp';
 import { AIRTABLE_FORM_URL, internFields, internForm, internHours, internRoles, internSuccess, type InternRole } from '@/content/apply';
 import { contact } from '@/content/landing';
 import { track } from '@/lib/tracking';
@@ -230,7 +231,7 @@ export default function InternForm({ instagram, onSent, onStamp }: Props) {
     <div ref={panelRef} className={af.internRoot} data-phase={phase}>
       {showConfirmation && (
         <div ref={confRef} className={af.confPanel} role="status">
-          <Stamp className={af.confStamp} date={stampDate} />
+          <Stamp className={af.confStamp} icon="check" big="RECEIVED" small={stampDate} />
           {/* The design hides the term here; the stamp takes that corner. */}
           <NoteHeader title={internSuccess.title} description={internSuccess.description} titleId="intern-confirm-title" titleRef={confirmTitle} />
           <section className={af.confSection} aria-labelledby="conf-top-three">
@@ -581,7 +582,7 @@ export default function InternForm({ instagram, onSent, onStamp }: Props) {
 
           <div className={`${af.foot} ${phase === 'press' ? af.press : ''} ${locked ? af.sending : ''} ${landed ? af.received : ''}`}>
             {/* 03 Received: the stamp drops onto the paper by the button, where the person is looking. */}
-            {landed && <Stamp className={af.formStamp} date={stampDate} hidden />}
+            {landed && <Stamp className={af.formStamp} icon="check" big="RECEIVED" small={stampDate} hidden />}
             <p className={af.footNote}>{internForm.requiredNote}</p>
             <button className={af.submit} type="submit" disabled={submitting} aria-busy={phase === 'sending'}>
               {phase === 'sending' && <Icon name="loader" size={17} className={af.spinner} />}
@@ -594,20 +595,5 @@ export default function InternForm({ instagram, onSent, onStamp }: Props) {
         </form>
       )}
     </div>
-  );
-}
-
-/** The RECEIVED stamp with the submit date. `hidden` keeps the in-form copy out of the accessibility tree. */
-function Stamp({ className, date, hidden }: { className: string; date: string; hidden?: boolean }) {
-  return (
-    <span className={`${af.stampWrap} ${className}`} aria-hidden={hidden ? true : undefined}>
-      <span className={af.stamp}>
-        <span className={af.stampRow}>
-          <Icon name="check" size={16} style={{ strokeWidth: 2.4 }} />
-          <span className={af.stampBig}>RECEIVED</span>
-        </span>
-        <span className={af.stampDate}>{date}</span>
-      </span>
-    </span>
   );
 }

@@ -31,8 +31,15 @@ export const APPLY_ENDPOINT = '/api/apply';
 export const APPLY_OPEN = true;
 export const BOARD_OPEN = true;
 
-/** Master switch for the Spring 2027 intern interest form (the Intern tab on /apply). */
-export const INTERN_OPEN = true;
+/**
+ * Master switch for the Spring 2027 intern interest form (the Intern tab on
+ * /apply). Closed (false): the Intern tab stays, badged CLOSED, and shows the
+ * Chapter Notes subscribe note (`internClosed`) instead of the form; the left
+ * column shows `internClosedHero`; /api/apply refuses intern submissions; and
+ * the "Apply Now" pill, the home hero's second CTA and the /join-form apply
+ * band switch off (`applyCta` in lib/nav.ts).
+ */
+export const INTERN_OPEN = false;
 
 export type ApplyFieldType = 'text' | 'email' | 'chips-single' | 'chips-multi' | 'select' | 'textarea' | 'checkbox';
 
@@ -331,6 +338,41 @@ export const joinHero = {
   crossLink: 'Apply for a Spring 2027 internship',
   crossHint: 'Five roles, one opening each. Rank your top three.',
   caption: 'Applications are read by people, not screens.',
+};
+
+/**
+ * While INTERN_OPEN is false (the pen.dev frame "Intern Applications Closed").
+ * Left column of the Intern tab: no role list, no cross-link; the note beside
+ * it carries the subscribe form and the way over to membership.
+ */
+export const internClosedHero = {
+  heading: ['Applications', 'are closed.'],
+  body: 'Spring 2027 intern applications are closed. Subscribe to stay in the loop for future roles at ColorStack UMN.',
+};
+
+/**
+ * The Intern tab's note while INTERN_OPEN is false. The form posts to the
+ * Chapter Notes subscribe endpoint (content/newsletter.ts), the same
+ * confirmed opt-in as /newsletter, so the promises here match that page.
+ */
+export const internClosed = {
+  title: 'Be first in line next time.',
+  description: 'Subscribe to Chapter Notes and you’ll hear first when new intern slots open, plus event invites, internship deadlines, and wins from members.',
+  section: 'STAY IN THE LOOP',
+  emailLabel: 'Email',
+  caption: 'About once a month · Free · Unsubscribe anytime',
+  perksLabel: 'What you get',
+  perks: ['Word when new intern slots open', 'Event invites, before they hit Instagram', 'Internship & recruiting deadlines'],
+  footHint: 'Rather join now? Membership is always open.',
+  footLink: 'Join the community',
+  stamp: { big: 'CLOSED', small: 'SPRING 2027' },
+};
+
+/** The Join tab's cross-link while INTERN_OPEN is false: it opens the Intern tab's subscribe note. */
+export const joinHeroClosedCross = {
+  crossLabel: 'LOOKING FOR A ROLE?',
+  crossLink: 'Hear when intern roles reopen',
+  crossHint: 'Spring 2027 applications are closed. Subscribers hear first.',
 };
 
 /** Left column after a successful intern submit. */

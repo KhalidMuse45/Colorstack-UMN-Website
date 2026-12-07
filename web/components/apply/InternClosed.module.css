@@ -1,0 +1,37 @@
+/* The Intern tab while applications are closed (pen.dev "apply — Intern
+   Applications Closed"). The header, section label, stamp, field and button
+   come from ApplyForm.module.css and SubscribeFields; this file owns the
+   note's rhythm, the stamp's corner, the caption, the perks list and the
+   footer link. Paragraphs reset the global `p` margin and 60ch cap. */
+
+/* Header, section, footer: the note's 36 px rhythm. The root anchors the stamp. */
+.root { position: relative; display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+
+/* The stamp takes the brand row's right corner, where the open form shows the
+   term: 24 px below the note's top edge and 47 px in from its right (pen.dev). */
+.stamp { top: -12px; right: 7px; }
+
+.section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.caption { margin: 0; max-width: none; font: 500 10.5px/1.3 var(--font-note); letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); }
+
+/* What subscribers get: numbered rows between hairlines. */
+.perks { margin: 0; padding: 4px 0 0; list-style: none; border-bottom: 1px solid var(--note-line); }
+.perk { display: flex; align-items: center; gap: 16px; padding-block: 12px; border-top: 1px solid var(--note-line); font-size: 15px; font-weight: 600; line-height: 1.15; letter-spacing: -.1px; color: var(--ink); }
+.perkNo { flex: none; font: 500 11px/1.3 var(--font-note); color: var(--maroon); }
+
+/* Footer: the way over to membership. */
+.foot { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 24px; border-top: 1px solid var(--note-line); }
+.footHint { margin: 0; max-width: none; font-size: 14px; line-height: 1.2; color: var(--ink-soft); }
+.footLink { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--maroon); font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.footLink:hover .footArrow, .footLink:focus-visible .footArrow { transform: translateX(4px); }
+.footLink:focus-visible { outline: 2px solid var(--maroon); outline-offset: 4px; border-radius: 2px; }
+.footArrow { transition: transform 180ms var(--ease); }
+
+/* Narrow notes: shrink the stamp into the corner, clear of the wordmark (as the RECEIVED stamp does). */
+@media (max-width: 559px) {
+  .stamp { top: -16px; right: -10px; transform: scale(.72); transform-origin: top right; }
+}
+@media (max-width: 379px) {
+  .stamp { transform: scale(.62); }
+}

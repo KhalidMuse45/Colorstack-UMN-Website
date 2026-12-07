@@ -20,11 +20,16 @@
 
 /* Left column, top-aligned: the heading sits 70px below the top of the tabs. */
 .left { min-width: 0; padding-top: 70px; }
+/* Applications closed: the short column centers on the note itself. The
+   note stack is the 44 px tab strip plus the note, so a matching 44 px top
+   pad puts the column's center on the note's center (pen.dev). */
+.leftCentered { align-self: center; padding-top: 44px; }
 .leftInner { display: flex; flex-direction: column; align-items: flex-start; animation: swapIn 180ms var(--ease) both; }
 @keyframes swapIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .leftEyebrow { margin: 0 0 22px; font: 500 11px/1.3 var(--font-note); letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold); }
 .heading { margin: 0 0 24px; max-width: 12ch; font-size: clamp(52px, 6.1vw, 88px); font-weight: 800; line-height: 1; letter-spacing: -.043em; color: var(--on-dark); }
 .body { max-width: 470px; margin: 0 0 48px; font-size: 18px; line-height: 1.6; color: var(--on-dark-soft); }
+.body.bodyEnd { margin-bottom: 0; }
 .listLabel { margin: 0 0 16px; font: 500 11px/1.3 var(--font-note); letter-spacing: 1.3px; color: var(--on-dark-mute); }
 .caption { grid-column: 1; margin: 0; font: 400 11px/1.3 var(--font-note); letter-spacing: .55px; color: var(--on-dark-mute); }
 
@@ -96,6 +101,7 @@
 @media (max-width: 1099px) {
   .heroGrid { grid-template-columns: 1fr; gap: 72px; }
   .left { padding-top: 0; }
+  .leftCentered { align-self: auto; }
   .roles { margin-bottom: 36px; }
   .caption { margin-top: -16px; }
 }
