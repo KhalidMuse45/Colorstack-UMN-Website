@@ -15,7 +15,8 @@ type TabId = 'intern' | 'join';
 
 const instagram = channels.find((c) => c.label === 'Instagram')?.href ?? '/';
 const DEFAULT_TAB: TabId = 'intern';
-const TAB_IDS: TabId[] = ['intern', 'join'];
+/** Tab order, left to right: Join the community first, then the Intern tab. */
+const TAB_IDS: TabId[] = ['join', 'intern'];
 /** The Join tab's left column. While intern applications are closed, its cross-link points at the Intern tab's subscribe note. */
 const joinLeft = INTERN_OPEN ? joinHero : { ...joinHero, ...joinHeroClosedCross };
 
@@ -27,8 +28,8 @@ function tabForHash(hash: string): TabId {
 }
 
 /**
- * The /apply hero card: a paper note with two folder tabs (Intern
- * application, Join the community), the left column that swaps with the tab,
+ * The /apply hero card: a paper note with two folder tabs (Join the
+ * community, Intern application), the left column that swaps with the tab,
  * and the deep-link hash sync. Both panels stay mounted so typed input
  * survives switching tabs. While INTERN_OPEN is false the Intern tab stays,
  * badged CLOSED: its panel is the Chapter Notes subscribe note
@@ -194,6 +195,20 @@ export default function ApplyCard() {
             {/* The tabs live inside the note (as in the design) so they share its tilt. */}
             <div className={ac.tabs} role="tablist" aria-label="Choose a form" onKeyDown={onTablistKeyDown}>
               <button
+                id="tab-join"
+                role="tab"
+                type="button"
+                aria-controls="panel-join"
+                aria-selected={tab === 'join'}
+                tabIndex={tab === 'join' ? 0 : -1}
+                className={`${ac.tab} ${tab === 'join' ? ac.active : ''}`}
+                onClick={() => switchTab('join', false)}
+                ref={(el) => { tabRefs.current.join = el; }}
+              >
+                <Icon name="users" size={16} className={ac.tabIcon} />
+                <span className={ac.tabLabel}>Join the community</span>
+              </button>
+              <button
                 id="tab-intern"
                 role="tab"
                 type="button"
@@ -207,20 +222,6 @@ export default function ApplyCard() {
                 <Icon name="briefcase" size={16} className={ac.tabIcon} />
                 <span className={ac.tabLabel}>Intern application</span>
                 <span className={ac.badge} aria-label={badge === 'OPEN' ? 'open' : badge === 'SENT' ? 'application sent' : 'closed'}>{badge}</span>
-              </button>
-              <button
-                id="tab-join"
-                role="tab"
-                type="button"
-                aria-controls="panel-join"
-                aria-selected={tab === 'join'}
-                tabIndex={tab === 'join' ? 0 : -1}
-                className={`${ac.tab} ${tab === 'join' ? ac.active : ''}`}
-                onClick={() => switchTab('join', false)}
-                ref={(el) => { tabRefs.current.join = el; }}
-              >
-                <Icon name="users" size={16} className={ac.tabIcon} />
-                <span className={ac.tabLabel}>Join the community</span>
               </button>
             </div>
             <div className={ac.panel} id="panel-intern" role="tabpanel" aria-labelledby="tab-intern" hidden={tab !== 'intern'}>

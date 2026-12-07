@@ -466,13 +466,23 @@ export const joinSection = {
   card: { kind: 'MEMBER CARD', name: 'your name here', major: 'any!', year: 'any!', joined: 'today', big: 'WELCOME IN', small: 'ALWAYS OPEN' },
 };
 
+/**
+ * The FAQ's first question follows INTERN_OPEN: how many roles you can apply
+ * for while applications are open, when they reopen while they are closed.
+ * The closed answer's "box" is the Chapter Notes checkbox on the join form
+ * (`newsletter` in applyFields), ticked by default.
+ */
+const firstQuestion = INTERN_OPEN
+  ? { q: 'Can I apply for more than one role?', a: 'Yes. Rank your top three in the form, and we’ll consider you for each of them.' }
+  : { q: 'When do applications open?', a: 'Soon. The next round is announced first in Chapter Notes, our monthly newsletter. Subscribe on the Intern application tab above, or join the community and keep the Chapter Notes box ticked.' };
+
 /** 02 / Good questions FAQ below the hero. Answers 2 to 4 are drafts; confirm with the board. */
 export const goodQuestions = {
   eyebrow: '02 / GOOD QUESTIONS',
   title: 'Before you apply.',
   scribble: 'ask us anything, really',
   faq: [
-    { q: 'Can I apply for more than one role?', a: 'Yes. Rank your top three in the form, and we’ll consider you for each of them.' },
+    firstQuestion,
     { q: 'Do I need prior experience?', a: 'No. Every role is built to be learned. Bring interest and a couple of hours a week, and the board will show you the rest.' },
     { q: 'What happens if I’m not picked?', a: 'Membership is always open, and events are for everyone. Many current leads started as members first, so come back next cycle.' },
     { q: 'I just want to be a member. Where do I go?', a: 'Switch to the Join the community tab on the form above. Five minutes, no interview, no deadline.' },
